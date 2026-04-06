@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Build
+dist/
+.angular/
+
+# Variables de entorno
+.env
+.env.local
+
+# Logs
+*.log
+
+# Editor
+.idea/

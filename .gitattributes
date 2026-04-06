@@ -1,0 +1,14 @@
+# Normalizar saltos de línea automáticamente
+* text=auto
+
+# TypeScript / JavaScript
+*.ts text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+
+# Windows batch / PowerShell (mantener CRLF)
+*.bat text eol=crlf
+*.ps1 text eol=crlf
