@@ -1,0 +1,15 @@
+<div class="layout" [class.layout--colapsado]="sidebarService.colapsado()">
+  <!-- Sidebar lateral -->
+  <app-sidebar class="layout__sidebar" />
+
+  <!-- Área de contenido principal -->
+  <div class="layout__contenido">
+    <!-- Header superior -->
+    <app-header class="layout__header" />
+
+    <!-- Área de vistas (Router Outlet) -->
+    <main class="layout__main">
+      <router-outlet />
+    </main>
+  </div>
+</div>

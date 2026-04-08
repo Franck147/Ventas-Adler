@@ -1,0 +1,57 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Roles del Sistema</h1>
+    <p>Configura los roles y permisos de acceso</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button mat-raised-button color="primary">
+      <span class="material-icons-round">add</span> Nuevo Rol
+    </button>
+  </div>
+</div>
+
+<div class="roles-grid">
+  @for (rol of roles(); track rol.id) {
+    <div class="rol-card">
+      <div class="rol-card__encabezado">
+        <div class="rol-icon">
+          <span class="material-icons-round">verified_user</span>
+        </div>
+        <div>
+          <h3 class="rol-card__nombre">{{ rol.nombre }}</h3>
+          <p class="rol-card__desc">{{ rol.descripcion }}</p>
+        </div>
+        @if (rol.esProtegido) {
+          <span class="badge badge--advertencia" style="margin-left: auto; flex-shrink: 0;">
+            <span class="material-icons-round" style="font-size:12px">lock</span> Protegido
+          </span>
+        }
+      </div>
+
+      <div class="rol-card__stats">
+        <span class="material-icons-round">people</span>
+        {{ rol.totalUsuarios }} usuario{{ rol.totalUsuarios !== 1 ? 's' : '' }}
+      </div>
+
+      <div class="rol-card__permisos">
+        @for (permiso of rol.permisos.slice(0, 4); track permiso) {
+          <span class="permiso-chip">{{ permiso }}</span>
+        }
+        @if (rol.permisos.length > 4) {
+          <span class="permiso-chip permiso-chip--mas">+{{ rol.permisos.length - 4 }}</span>
+        }
+      </div>
+
+      <div class="rol-card__acciones">
+        <a [routerLink]="['permisos', rol.id]" mat-stroked-button>
+          <span class="material-icons-round">tune</span> Configurar Permisos
+        </a>
+        @if (!rol.esProtegido) {
+          <button mat-icon-button matTooltip="Eliminar rol" class="btn-peligro">
+            <span class="material-icons-round">delete_outline</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>

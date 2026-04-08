@@ -1,0 +1,74 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Nuevo Usuario</h1>
+    <p>Registra un nuevo usuario o cliente en el sistema</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/admin/usuarios" mat-stroked-button>
+      <span class="material-icons-round">arrow_back</span> Volver
+    </a>
+  </div>
+</div>
+
+<div style="max-width: 700px;">
+  <div class="tarjeta">
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="tarjeta__encabezado">
+        <h3 class="tarjeta__titulo">Información del Usuario</h3>
+      </div>
+
+      <div class="grid-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre completo *</mat-label>
+          <input matInput formControlName="nombre" placeholder="Juan Pérez" />
+          <mat-error *ngIf="formulario.get('nombre')?.hasError('required')">El nombre es requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico *</mat-label>
+          <input matInput type="email" formControlName="correo" placeholder="usuario@empresa.com" />
+          <mat-error *ngIf="formulario.get('correo')?.hasError('required')">El correo es requerido</mat-error>
+          <mat-error *ngIf="formulario.get('correo')?.hasError('email')">Ingresa un correo válido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña *</mat-label>
+          <input matInput type="password" formControlName="contrasena" placeholder="Mínimo 6 caracteres" />
+          <mat-error *ngIf="formulario.get('contrasena')?.hasError('required')">La contraseña es requerida</mat-error>
+          <mat-error *ngIf="formulario.get('contrasena')?.hasError('minlength')">Mínimo 6 caracteres</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Rol del sistema</mat-label>
+          <mat-select formControlName="rolId">
+            <mat-option value="">Seleccionar rol</mat-option>
+            <mat-option value="1">Administrador</mat-option>
+            <mat-option value="2">Vendedor</mat-option>
+            <mat-option value="3">Almacenero</mat-option>
+            <mat-option value="4">Cliente</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="tel" formControlName="telefono" placeholder="987 654 321" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo</mat-label>
+          <mat-select formControlName="tipo">
+            <mat-option value="usuario">Usuario del sistema</mat-option>
+            <mat-option value="cliente">Cliente</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="d-flex gap-1">
+        <button type="submit" mat-raised-button color="primary" [disabled]="formulario.invalid">
+          <span class="material-icons-round">save</span> Guardar Usuario
+        </button>
+        <a routerLink="/dashboard/admin/usuarios" mat-stroked-button>Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>

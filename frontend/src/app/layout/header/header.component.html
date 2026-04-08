@@ -1,0 +1,62 @@
+<header class="header">
+  <!-- Grupo izquierdo: toggle y búsqueda -->
+  <div class="header__izquierda">
+    <button
+      class="header__btn-toggle"
+      (click)="sidebarService.toggleSidebar()"
+      title="Alternar menú lateral"
+    >
+      <span class="material-icons-round">menu</span>
+    </button>
+
+    <div class="buscador header__buscador">
+      <span class="material-icons-round">search</span>
+      <input type="text" placeholder="Buscar productos, ventas..." />
+    </div>
+  </div>
+
+  <!-- Grupo derecho: notificaciones y perfil -->
+  <div class="header__derecha">
+
+    <!-- Notificaciones -->
+    <button class="header__btn-icono" title="Notificaciones">
+      <span class="material-icons-round">notifications_none</span>
+      <span class="header__badge">3</span>
+    </button>
+
+    <!-- Separador -->
+    <div class="header__separador"></div>
+
+    <!-- Perfil de usuario -->
+    <div class="header__perfil" (click)="toggleMenuPerfil()">
+      <div class="header__avatar">
+        {{ iniciales() }}
+      </div>
+      <div class="header__perfil-info">
+        <span class="header__nombre">{{ authService.usuarioActual()?.nombre || 'Usuario' }}</span>
+        <span class="header__rol">Administrador</span>
+      </div>
+      <span class="material-icons-round header__flecha">expand_more</span>
+
+      <!-- Dropdown del perfil -->
+      @if (menuPerfilAbierto()) {
+        <div class="header__dropdown">
+          <a class="header__dropdown-item" routerLink="/dashboard/admin/usuarios">
+            <span class="material-icons-round">manage_accounts</span>
+            Mi perfil
+          </a>
+          <a class="header__dropdown-item" routerLink="/dashboard/admin/roles">
+            <span class="material-icons-round">settings</span>
+            Configuración
+          </a>
+          <div class="header__dropdown-divisor"></div>
+          <button class="header__dropdown-item header__dropdown-item--peligro" (click)="cerrarSesion()">
+            <span class="material-icons-round">logout</span>
+            Cerrar sesión
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+</header>

@@ -1,0 +1,138 @@
+.login-wrapper {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.login-ilustracion {
+  flex: 1;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+@media (max-width: 768px) {
+  .login-ilustracion {
+    display: none;
+  }
+}
+
+.login-ilustracion__contenido {
+  text-align: center;
+  color: white;
+  max-width: 360px;
+}
+
+.login-ilustracion__contenido h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 1.5rem 0 1rem;
+}
+
+.login-ilustracion__contenido p {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.login-logo {
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.login-logo .material-icons-round {
+  font-size: 40px;
+  color: #a5b4fc;
+}
+
+.login-formulario {
+  width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--fondo-app);
+}
+
+@media (max-width: 768px) {
+  .login-formulario {
+    width: 100%;
+  }
+}
+
+.login-formulario__caja {
+  width: 100%;
+  max-width: 380px;
+  background: white;
+  border-radius: var(--borde-radio-lg);
+  padding: 2.5rem;
+  box-shadow: var(--sombra-xl);
+  border: 1px solid var(--borde-color);
+}
+
+.login-formulario__encabezado {
+  margin-bottom: 2rem;
+}
+
+.login-formulario__encabezado h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--texto-primario);
+  margin-bottom: 0.375rem;
+}
+
+.login-formulario__encabezado p {
+  color: var(--texto-secundario);
+  font-size: var(--fuente-tamano-sm);
+}
+
+.w-full {
+  width: 100%;
+}
+
+.alerta-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--color-peligro-bg);
+  color: var(--color-peligro);
+  border-radius: var(--borde-radio);
+  font-size: var(--fuente-tamano-sm);
+  margin-bottom: 1.25rem;
+}
+
+.alerta-error .material-icons-round {
+  font-size: 18px;
+}
+
+.btn-submit {
+  width: 100%;
+  height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,120 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Usuarios y Clientes</h1>
+    <p>Gestiona los usuarios del sistema y la base de clientes</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="nuevo" mat-raised-button color="primary">
+      <span class="material-icons-round">person_add</span> Nuevo Usuario
+    </a>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" style="margin-bottom: 1.25rem;">
+  <button
+    class="tab"
+    [class.tab--activo]="tabActiva() === 'todos'"
+    (click)="tabActiva.set('todos')"
+  >
+    Todos ({{ usuarios().length }})
+  </button>
+  <button
+    class="tab"
+    [class.tab--activo]="tabActiva() === 'usuario'"
+    (click)="tabActiva.set('usuario')"
+  >
+    <span class="material-icons-round">manage_accounts</span>
+    Usuarios del sistema ({{ contarTipo('usuario') }})
+  </button>
+  <button
+    class="tab"
+    [class.tab--activo]="tabActiva() === 'cliente'"
+    (click)="tabActiva.set('cliente')"
+  >
+    <span class="material-icons-round">people</span>
+    Clientes ({{ contarTipo('cliente') }})
+  </button>
+</div>
+
+<div class="tarjeta" style="padding: 0;">
+  <div class="tabla-contenedor">
+    <table mat-table [dataSource]="usuariosFiltrados()">
+
+      <!-- Columna Usuario -->
+      <ng-container matColumnDef="usuario">
+        <mat-header-cell *matHeaderCellDef>Usuario</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <div class="d-flex items-center gap-1">
+            <div class="avatar" [class.avatar--cliente]="usuario.tipo === 'cliente'">
+              {{ usuario.nombre.charAt(0) }}
+            </div>
+            <span class="fw-600">{{ usuario.nombre }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Correo -->
+      <ng-container matColumnDef="correo">
+        <mat-header-cell *matHeaderCellDef>Correo</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <span class="text-muted text-sm">{{ usuario.correo }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Rol -->
+      <ng-container matColumnDef="rol">
+        <mat-header-cell *matHeaderCellDef>Rol</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <span class="badge badge--info">{{ usuario.rol }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Tipo -->
+      <ng-container matColumnDef="tipo">
+        <mat-header-cell *matHeaderCellDef>Tipo</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <span [class]="'badge ' + (usuario.tipo === 'usuario' ? 'badge--gris' : 'badge--advertencia')">
+            {{ usuario.tipo === 'usuario' ? 'Sistema' : 'Cliente' }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Último Acceso -->
+      <ng-container matColumnDef="ultimoAcceso">
+        <mat-header-cell *matHeaderCellDef>Último acceso</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <span class="text-muted text-sm">{{ usuario.ultimoAcceso }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Estado -->
+      <ng-container matColumnDef="estado">
+        <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <span [class]="'badge ' + (usuario.estado === 'activo' ? 'badge--exito' : 'badge--peligro')">
+            {{ usuario.estado | titlecase }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Columna Acciones -->
+      <ng-container matColumnDef="acciones">
+        <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+        <mat-cell *matCellDef="let usuario">
+          <div class="d-flex gap-1">
+            <a [routerLink]="['editar', usuario.id]" mat-icon-button matTooltip="Editar">
+              <span class="material-icons-round">edit</span>
+            </a>
+            <button mat-icon-button [matTooltip]="usuario.estado === 'activo' ? 'Desactivar' : 'Activar'" class="btn-peligro">
+              <span class="material-icons-round">{{ usuario.estado === 'activo' ? 'block' : 'check_circle' }}</span>
+            </button>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="columnasVisibles"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: columnasVisibles;"></mat-row>
+    </table>
+  </div>
+</div>

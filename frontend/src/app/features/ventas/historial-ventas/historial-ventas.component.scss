@@ -1,0 +1,100 @@
+.ventas-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi {
+  background: var(--fondo-tarjeta);
+  border: 1px solid var(--borde-color);
+  border-left: 4px solid;
+  border-radius: var(--borde-radio-lg);
+  padding: 1.25rem;
+  box-shadow: var(--sombra-sm);
+}
+
+.kpi__valor {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.kpi__titulo {
+  font-size: var(--fuente-tamano-xs);
+  color: var(--texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filtros-tarjeta {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.filtros-fila {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filtro-busqueda {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filtro-fecha {
+  width: 160px;
+}
+
+.filtro-pago {
+  width: 180px;
+}
+
+.tabla-tarjeta {
+  padding: 0;
+}
+
+.codigo-chip {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: var(--fondo-app);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--borde-color);
+  color: var(--texto-secundario);
+}
+
+.color-exito {
+  color: var(--color-exito);
+}
+
+.badge-pago {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--fuente-tamano-xs);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.badge-pago .material-icons-round {
+  font-size: 12px;
+}
+
+.badge-pago--efectivo {
+  background: var(--color-exito-bg);
+  color: #166534;
+}
+
+.badge-pago--tarjeta {
+  background: var(--color-info-bg);
+  color: #1e40af;
+}
+
+.badge-pago--transferencia {
+  background: var(--color-advertencia-bg);
+  color: #92400e;
+}

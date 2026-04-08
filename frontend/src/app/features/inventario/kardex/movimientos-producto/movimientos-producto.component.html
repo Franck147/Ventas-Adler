@@ -1,0 +1,115 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Movimientos del Producto</h1>
+    <p>Historial de entradas y salidas de <strong>{{ nombreProducto() }}</strong></p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/inventario/kardex" mat-stroked-button>
+      <span class="material-icons-round">arrow_back</span>
+      Volver al Kardex
+    </a>
+  </div>
+</div>
+
+<!-- Resumen del producto -->
+<div class="producto-resumen">
+  <div class="tarjeta producto-resumen__stock">
+    <span class="material-icons-round resumen-icono">inventory_2</span>
+    <div>
+      <div class="resumen-valor">{{ stockActual() }}</div>
+      <div class="resumen-etiqueta">Stock actual</div>
+    </div>
+  </div>
+  <div class="tarjeta producto-resumen__stock">
+    <span class="material-icons-round resumen-icono resumen-icono--entrada">arrow_downward</span>
+    <div>
+      <div class="resumen-valor">{{ totalEntradas() }}</div>
+      <div class="resumen-etiqueta">Total entradas</div>
+    </div>
+  </div>
+  <div class="tarjeta producto-resumen__stock">
+    <span class="material-icons-round resumen-icono resumen-icono--salida">arrow_upward</span>
+    <div>
+      <div class="resumen-valor">{{ totalSalidas() }}</div>
+      <div class="resumen-etiqueta">Total salidas</div>
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta tabla-tarjeta">
+  <table mat-table [dataSource]="movimientos()" class="tabla-mat w-full">
+
+    <!-- Fecha -->
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-sm text-muted">{{ row.fecha }}</mat-cell>
+    </ng-container>
+
+    <!-- Tipo -->
+    <ng-container matColumnDef="tipo">
+      <mat-header-cell *matHeaderCellDef>Tipo</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span class="badge"
+              [class.badge--exito]="row.tipo === 'entrada'"
+              [class.badge--peligro]="row.tipo === 'salida'"
+              [class.badge--advertencia]="row.tipo === 'ajuste'">
+          {{ row.tipo | titlecase }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Cantidad -->
+    <ng-container matColumnDef="cantidad">
+      <mat-header-cell *matHeaderCellDef>Cantidad</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="fw-600"
+                [class.cant-entrada]="row.tipo === 'entrada'"
+                [class.cant-salida]="row.tipo !== 'entrada'">
+        {{ row.tipo === 'entrada' ? '+' : '-' }}{{ row.cantidad }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Stock Anterior -->
+    <ng-container matColumnDef="stockAnterior">
+      <mat-header-cell *matHeaderCellDef>Stock Anterior</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-muted">{{ row.stockAnterior }}</mat-cell>
+    </ng-container>
+
+    <!-- Stock Posterior -->
+    <ng-container matColumnDef="stockPosterior">
+      <mat-header-cell *matHeaderCellDef>Stock Posterior</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="fw-600">{{ row.stockPosterior }}</mat-cell>
+    </ng-container>
+
+    <!-- Precio Unitario -->
+    <ng-container matColumnDef="precioUnitario">
+      <mat-header-cell *matHeaderCellDef>P. Unitario</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-muted">
+        S/ {{ row.precioUnitario | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Total -->
+    <ng-container matColumnDef="total">
+      <mat-header-cell *matHeaderCellDef>Total</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        S/ {{ row.total | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Origen -->
+    <ng-container matColumnDef="origen">
+      <mat-header-cell *matHeaderCellDef>Origen</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-sm text-muted">{{ row.origen }}</mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnas"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
+  </table>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25]"
+    showFirstLastButtons
+    aria-label="Seleccionar página">
+  </mat-paginator>
+</div>

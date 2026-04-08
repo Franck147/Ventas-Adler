@@ -1,0 +1,45 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Permisos del Rol: {{ nombreRol() }}</h1>
+    <p>Configura qué acciones puede realizar este rol</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/admin/roles" mat-stroked-button>
+      <span class="material-icons-round">arrow_back</span> Volver
+    </a>
+    <button mat-raised-button color="primary" (click)="guardar()">
+      <span class="material-icons-round">save</span> Guardar Permisos
+    </button>
+  </div>
+</div>
+
+<div class="permisos-grid">
+  @for (grupo of grupos(); track grupo.modulo) {
+    <div class="tarjeta">
+      <div class="tarjeta__encabezado">
+        <div class="d-flex items-center gap-1">
+          <div class="modulo-icono">
+            <span class="material-icons-round">{{ grupo.icono }}</span>
+          </div>
+          <h3 class="tarjeta__titulo">{{ grupo.modulo }}</h3>
+        </div>
+        <button mat-stroked-button (click)="toggleGrupo(grupo)">
+          {{ todosActivos(grupo) ? 'Desmarcar todo' : 'Marcar todo' }}
+        </button>
+      </div>
+      <div class="permisos-lista">
+        @for (permiso of grupo.permisos; track permiso.clave) {
+          <div class="permiso-toggle">
+            <mat-checkbox
+              [(ngModel)]="permiso.activo"
+              [ngModelOptions]="{standalone: true}"
+              color="primary"
+            >
+              {{ permiso.etiqueta }}
+            </mat-checkbox>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

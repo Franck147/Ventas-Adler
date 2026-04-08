@@ -1,0 +1,149 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>{{ esEdicion() ? 'Editar Producto' : 'Nuevo Producto' }}</h1>
+    <p>{{ esEdicion() ? 'Modifica los datos del producto' : 'Completa el formulario para agregar un producto' }}</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/inventario/productos" mat-stroked-button>
+      <span class="material-icons-round">arrow_back</span>
+      Volver
+    </a>
+  </div>
+</div>
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()">
+  <div class="form-layout">
+
+    <!-- Columna principal -->
+    <div class="form-col-main">
+
+      <div class="tarjeta">
+        <div class="tarjeta__encabezado">
+          <h3 class="tarjeta__titulo">Información General</h3>
+        </div>
+
+        <div class="grid-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre del producto *</mat-label>
+            <input matInput formControlName="nombre" placeholder='Ej: Laptop HP 15"' />
+            @if (formulario.get('nombre')?.invalid && formulario.get('nombre')?.touched) {
+              <mat-error>El nombre es requerido</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Código / SKU *</mat-label>
+            <input matInput formControlName="codigo" placeholder="Ej: PROD-001" />
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Descripción</mat-label>
+          <textarea matInput formControlName="descripcion"
+                    placeholder="Descripción del producto..." rows="3"></textarea>
+        </mat-form-field>
+
+        <div class="grid-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Categoría</mat-label>
+            <mat-select formControlName="categoriaId">
+              <mat-option value="">Seleccionar categoría</mat-option>
+              <mat-option value="1">Electrónica</mat-option>
+              <mat-option value="2">Periféricos</mat-option>
+              <mat-option value="3">Accesorios</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Unidad de medida</mat-label>
+            <mat-select formControlName="unidadMedida">
+              <mat-option value="unidad">Unidad</mat-option>
+              <mat-option value="kg">Kilogramo</mat-option>
+              <mat-option value="litro">Litro</mat-option>
+              <mat-option value="caja">Caja</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta__encabezado">
+          <h3 class="tarjeta__titulo">Precios</h3>
+        </div>
+        <div class="grid-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Precio de compra (S/) *</mat-label>
+            <input matInput type="number" formControlName="precioCompra"
+                   placeholder="0.00" min="0" step="0.01" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Precio de venta (S/) *</mat-label>
+            <input matInput type="number" formControlName="precioVenta"
+                   placeholder="0.00" min="0" step="0.01" />
+          </mat-form-field>
+        </div>
+
+        @if (margenGanancia() > 0) {
+          <div class="margen-info">
+            <span class="material-icons-round">trending_up</span>
+            Margen de ganancia: <strong>{{ margenGanancia() | number:'1.1-1' }}%</strong>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Columna lateral -->
+    <div class="form-col-side">
+
+      <div class="tarjeta">
+        <div class="tarjeta__encabezado">
+          <h3 class="tarjeta__titulo">Stock</h3>
+        </div>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Stock inicial *</mat-label>
+          <input matInput type="number" formControlName="stock" placeholder="0" min="0" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Stock mínimo</mat-label>
+          <input matInput type="number" formControlName="stockMinimo" placeholder="5" min="0" />
+          <mat-hint>Alerta cuando el stock baje de este valor</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta__encabezado">
+          <h3 class="tarjeta__titulo">Estado</h3>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" formControlName="activo" />
+          <div class="toggle-switch__track">
+            <div class="toggle-switch__thumb"></div>
+          </div>
+          <span>Producto activo</span>
+        </label>
+      </div>
+
+      <div class="acciones-form">
+        <button
+          mat-raised-button color="primary"
+          type="submit"
+          class="w-full"
+          [disabled]="formulario.invalid || guardando()"
+        >
+          @if (guardando()) {
+            <mat-spinner diameter="18"></mat-spinner>
+            <span>Guardando...</span>
+          } @else {
+            <span class="material-icons-round">save</span>
+            {{ esEdicion() ? 'Actualizar' : 'Guardar' }} Producto
+          }
+        </button>
+        <a routerLink="/dashboard/inventario/productos" mat-stroked-button class="w-full">
+          Cancelar
+        </a>
+      </div>
+    </div>
+
+  </div>
+</form>

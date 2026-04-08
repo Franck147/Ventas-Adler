@@ -1,0 +1,52 @@
+.producto-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.producto-resumen__stock {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.resumen-icono {
+  font-size: 28px;
+  color: var(--color-primario);
+}
+
+.resumen-icono--entrada {
+  color: var(--color-exito);
+}
+
+.resumen-icono--salida {
+  color: var(--color-peligro);
+}
+
+.resumen-valor {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--texto-primario);
+}
+
+.resumen-etiqueta {
+  font-size: var(--fuente-tamano-xs);
+  color: var(--texto-secundario);
+}
+
+.tabla-tarjeta {
+  padding: 0;
+}
+
+.tabla-mat {
+  width: 100%;
+}
+
+.cant-entrada {
+  color: var(--color-exito);
+}
+
+.cant-salida {
+  color: var(--color-peligro);
+}

@@ -1,0 +1,160 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Productos</h1>
+    <p>Gestiona el catálogo de productos del inventario</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button mat-stroked-button (click)="exportar()">
+      <span class="material-icons-round">file_download</span>
+      Exportar
+    </button>
+    <a routerLink="nuevo" mat-raised-button color="primary">
+      <span class="material-icons-round">add</span>
+      Nuevo Producto
+    </a>
+  </div>
+</div>
+
+<!-- Filtros y búsqueda -->
+<div class="tarjeta filtros-contenedor">
+  <div class="filtros-fila">
+    <mat-form-field appearance="outline" class="buscador-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Buscar por nombre o código..." (input)="filtrar($event)" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-select placeholder="Todas las categorías" (selectionChange)="filtrarCategoriaSelect($event.value)">
+        <mat-option value="">Todas las categorías</mat-option>
+        <mat-option value="Electrónica">Electrónica</mat-option>
+        <mat-option value="Ropa">Ropa</mat-option>
+        <mat-option value="Alimentos">Alimentos</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-select placeholder="Todos los estados">
+        <mat-option value="">Todos los estados</mat-option>
+        <mat-option value="bajo">Stock bajo</mat-option>
+        <mat-option value="normal">Stock normal</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+</div>
+
+<!-- Tabla de productos -->
+<div class="tarjeta tabla-tarjeta">
+  <table mat-table [dataSource]="productosFiltrados()" class="tabla-mat w-full">
+
+    <!-- Código -->
+    <ng-container matColumnDef="codigo">
+      <mat-header-cell *matHeaderCellDef>Código</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span class="codigo-chip">{{ row.codigo }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Producto -->
+    <ng-container matColumnDef="nombre">
+      <mat-header-cell *matHeaderCellDef>Producto</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <div class="producto-nombre">
+          <div class="producto-avatar">{{ row.nombre.charAt(0) }}</div>
+          <div class="fw-600">{{ row.nombre }}</div>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Categoría -->
+    <ng-container matColumnDef="categoria">
+      <mat-header-cell *matHeaderCellDef>Categoría</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span class="badge badge--info">{{ row.categoria }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Stock -->
+    <ng-container matColumnDef="stock">
+      <mat-header-cell *matHeaderCellDef>Stock</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <div class="stock-celda">
+          <span [class]="'stock-numero ' + (row.stock <= row.stockMinimo ? 'stock-bajo' : '')">
+            {{ row.stock }}
+          </span>
+          @if (row.stock <= row.stockMinimo) {
+            <span class="material-icons-round stock-alerta" title="Stock bajo mínimo">warning</span>
+          }
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Precio Compra -->
+    <ng-container matColumnDef="precioCompra">
+      <mat-header-cell *matHeaderCellDef>P. Compra</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-muted">
+        S/ {{ row.precioCompra | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Precio Venta -->
+    <ng-container matColumnDef="precioVenta">
+      <mat-header-cell *matHeaderCellDef>P. Venta</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="fw-600">
+        S/ {{ row.precioVenta | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Estado -->
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span [class]="'badge ' + (row.activo ? 'badge--exito' : 'badge--gris')">
+          {{ row.activo ? 'Activo' : 'Inactivo' }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Acciones -->
+    <ng-container matColumnDef="acciones">
+      <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <div class="acciones-celda">
+          <a [routerLink]="['editar', row.id]" mat-icon-button matTooltip="Editar">
+            <span class="material-icons-round">edit</span>
+          </a>
+          <a [routerLink]="['/dashboard/inventario/kardex/producto', row.id]"
+             mat-icon-button matTooltip="Ver Kardex">
+            <span class="material-icons-round">swap_vert</span>
+          </a>
+          <button mat-icon-button matTooltip="Eliminar" class="btn-eliminar"
+                  (click)="eliminar(row.id)">
+            <span class="material-icons-round">delete_outline</span>
+          </button>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnas"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
+
+    <!-- Estado vacío -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell estado-vacio-cell" [attr.colspan]="columnas.length">
+        <div class="estado-vacio">
+          <span class="material-icons-round">inventory_2</span>
+          <p>No se encontraron productos</p>
+          <a routerLink="nuevo" mat-raised-button color="primary">
+            <span class="material-icons-round">add</span> Agregar producto
+          </a>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25]"
+    showFirstLastButtons
+    aria-label="Seleccionar página">
+  </mat-paginator>
+</div>

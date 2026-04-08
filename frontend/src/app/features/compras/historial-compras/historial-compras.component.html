@@ -1,0 +1,93 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Historial de Compras</h1>
+    <p>Registro de todas las órdenes de compra e ingresos de stock</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/compras/nueva-compra" mat-raised-button color="primary">
+      <span class="material-icons-round">add_shopping_cart</span> Nueva Compra
+    </a>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-fila">
+  <div class="kpi-card">
+    <div class="kpi-card__valor">{{ compras().length }}</div>
+    <div class="kpi-card__etiqueta">Compras del mes</div>
+    <div class="kpi-card__icono"><span class="material-icons-round">receipt_long</span></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-card__valor">S/ {{ totalMes() | number:'1.2-2' }}</div>
+    <div class="kpi-card__etiqueta">Total invertido</div>
+    <div class="kpi-card__icono kpi-card__icono--info">
+      <span class="material-icons-round">payments</span>
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta tabla-tarjeta">
+  <table mat-table [dataSource]="compras()">
+
+    <ng-container matColumnDef="numero">
+      <mat-header-cell *matHeaderCellDef>N° Compra</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span class="codigo-chip">{{ compra.numero }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span class="text-muted text-sm">{{ compra.fecha }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="proveedor">
+      <mat-header-cell *matHeaderCellDef>Proveedor</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span class="fw-600">{{ compra.proveedor }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="items">
+      <mat-header-cell *matHeaderCellDef>Ítems</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span class="text-muted">{{ compra.items }} productos</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="total">
+      <mat-header-cell *matHeaderCellDef>Total</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span class="fw-600">S/ {{ compra.total | number:'1.2-2' }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <span [class]="'badge ' + (compra.estado === 'completada' ? 'badge--exito' : compra.estado === 'pendiente' ? 'badge--advertencia' : 'badge--peligro')">
+          {{ compra.estado | titlecase }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+      <mat-cell *matCellDef="let compra">
+        <button mat-icon-button matTooltip="Ver detalle">
+          <span class="material-icons-round">visibility</span>
+        </button>
+        <button mat-icon-button matTooltip="Imprimir">
+          <span class="material-icons-round">print</span>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnas"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
+  </table>
+
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+</div>

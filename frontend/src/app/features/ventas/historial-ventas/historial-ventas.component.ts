@@ -1,6 +1,15 @@
 import { Component, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 interface Venta {
   id: string;
@@ -18,139 +27,25 @@ interface Venta {
 @Component({
   selector: 'app-historial-ventas',
   standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
-    <div class="pagina-encabezado">
-      <div class="pagina-encabezado__info">
-        <h1>Historial de Ventas</h1>
-        <p>Registro de todos los comprobantes emitidos</p>
-      </div>
-      <div class="pagina-encabezado__acciones">
-        <button class="btn btn--fantasma">
-          <span class="material-icons-round">file_download</span> Exportar
-        </button>
-        <a routerLink="/dashboard/ventas/punto-de-venta" class="btn btn--primario">
-          <span class="material-icons-round">point_of_sale</span> Nueva Venta
-        </a>
-      </div>
-    </div>
-
-    <!-- KPIs del día -->
-    <div class="ventas-kpis">
-      @for (kpi of kpis(); track kpi.titulo) {
-        <div class="kpi" [style.border-left-color]="kpi.color">
-          <div class="kpi__valor" [style.color]="kpi.color">{{ kpi.valor }}</div>
-          <div class="kpi__titulo">{{ kpi.titulo }}</div>
-        </div>
-      }
-    </div>
-
-    <!-- Filtros -->
-    <div class="tarjeta" style="padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
-      <div class="d-flex gap-1 items-center" style="flex-wrap: wrap;">
-        <div class="buscador">
-          <span class="material-icons-round">search</span>
-          <input type="text" placeholder="Buscar por N°, cliente..." />
-        </div>
-        <input type="date" class="filtro-select" />
-        <input type="date" class="filtro-select" />
-        <select class="filtro-select">
-          <option>Todos los pagos</option>
-          <option>Efectivo</option>
-          <option>Tarjeta</option>
-          <option>Transferencia</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="tarjeta" style="padding: 0;">
-      <div class="tabla-contenedor">
-        <table class="tabla">
-          <thead>
-            <tr>
-              <th>N° Venta</th>
-              <th>Fecha</th>
-              <th>Cliente</th>
-              <th>Ítems</th>
-              <th>Subtotal</th>
-              <th>Total</th>
-              <th>Tipo Pago</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (venta of ventas(); track venta.id) {
-              <tr>
-                <td><span class="codigo-chip">{{ venta.numero }}</span></td>
-                <td class="text-muted text-sm">{{ venta.fecha }}</td>
-                <td>{{ venta.cliente }}</td>
-                <td class="text-muted">{{ venta.items }} prod.</td>
-                <td class="text-muted">S/ {{ venta.subtotal | number:'1.2-2' }}</td>
-                <td class="fw-600" style="color: var(--color-exito)">S/ {{ venta.total | number:'1.2-2' }}</td>
-                <td>
-                  <span class="badge badge-pago badge-pago--{{ venta.tipoPago }}">
-                    <span class="material-icons-round">
-                      {{ venta.tipoPago === 'efectivo' ? 'payments' : venta.tipoPago === 'tarjeta' ? 'credit_card' : 'account_balance' }}
-                    </span>
-                    {{ venta.tipoPago | titlecase }}
-                  </span>
-                </td>
-                <td>
-                  <span [class]="'badge ' + (venta.estado === 'completada' ? 'badge--exito' : 'badge--peligro')">
-                    {{ venta.estado | titlecase }}
-                  </span>
-                </td>
-                <td>
-                  <div class="d-flex gap-1">
-                    <button class="btn btn--fantasma btn--sm" title="Ver detalle">
-                      <span class="material-icons-round">visibility</span>
-                    </button>
-                    <button class="btn btn--fantasma btn--sm" title="Imprimir comprobante">
-                      <span class="material-icons-round">print</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .ventas-kpis {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 1rem; margin-bottom: 1.25rem;
-    }
-    .kpi {
-      background: var(--fondo-tarjeta); border: 1px solid var(--borde-color);
-      border-left: 4px solid; border-radius: var(--borde-radio-lg);
-      padding: 1.25rem; box-shadow: var(--sombra-sm);
-      &__valor { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
-      &__titulo { font-size: var(--fuente-tamano-xs); color: var(--texto-secundario); text-transform: uppercase; letter-spacing: 0.05em; }
-    }
-    .filtro-select {
-      padding: 0.5rem 0.75rem; border: 1px solid var(--borde-color);
-      border-radius: var(--borde-radio); font-size: var(--fuente-tamano-sm);
-      background: var(--fondo-input); outline: none; font-family: var(--fuente-base);
-    }
-    .codigo-chip {
-      font-family: monospace; font-size: 0.8rem; background: var(--fondo-app);
-      padding: 2px 8px; border-radius: 4px; border: 1px solid var(--borde-color); color: var(--texto-secundario);
-    }
-    .badge-pago {
-      display: inline-flex; align-items: center; gap: 0.2rem;
-      font-size: var(--fuente-tamano-xs); padding: 0.2rem 0.5rem; border-radius: 999px; font-weight: 500;
-      .material-icons-round { font-size: 12px; }
-      &--efectivo { background: var(--color-exito-bg); color: #166534; }
-      &--tarjeta { background: var(--color-info-bg); color: #1e40af; }
-      &--transferencia { background: var(--color-advertencia-bg); color: #92400e; }
-    }
-  `],
+  imports: [
+    CommonModule,
+    RouterLink,
+    MatTableModule,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatTooltipModule,
+  ],
+  templateUrl: './historial-ventas.component.html',
+  styleUrl: './historial-ventas.component.scss',
 })
 export class HistorialVentasComponent implements OnInit {
   readonly ventas = signal<Venta[]>([]);
+  readonly columnas = ['numero', 'fecha', 'cliente', 'items', 'subtotal', 'total', 'tipoPago', 'estado', 'acciones'];
 
   readonly kpis = computed(() => {
     const hoy = this.ventas().filter((v) => v.estado === 'completada');

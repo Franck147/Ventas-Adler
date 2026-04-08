@@ -1,0 +1,21 @@
+.prov-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-info-bg);
+  color: var(--color-info);
+  font-weight: 700;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.color-primario {
+  color: var(--color-primario);
+}
+
+.tabla-tarjeta {
+  padding: 0;
+}

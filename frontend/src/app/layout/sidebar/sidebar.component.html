@@ -1,0 +1,81 @@
+<aside class="sidebar" [class.sidebar--colapsado]="sidebarService.colapsado()">
+
+  <!-- Marca / Logo -->
+  <div class="sidebar__marca">
+    <div class="sidebar__logo">
+      <span class="material-icons-round">storefront</span>
+    </div>
+    @if (!sidebarService.colapsado()) {
+      <div class="sidebar__marca-texto">
+        <span class="sidebar__titulo">SistemaVentas</span>
+        <span class="sidebar__subtitulo">Panel Admin</span>
+      </div>
+    }
+  </div>
+
+  <!-- Navegación principal -->
+  <nav class="sidebar__nav">
+    @for (seccion of secciones; track seccion.id) {
+      <div class="sidebar__seccion">
+
+        <!-- Botón de sección (abre/cierra submenú) -->
+        <button
+          class="sidebar__item sidebar__item--seccion"
+          [class.sidebar__item--activo]="estaActivo(seccion.id)"
+          (click)="toggleSeccion(seccion.id)"
+          [title]="sidebarService.colapsado() ? seccion.etiqueta : ''"
+        >
+          <span class="material-icons-round sidebar__icono">{{ seccion.icono }}</span>
+          @if (!sidebarService.colapsado()) {
+            <span class="sidebar__etiqueta">{{ seccion.etiqueta }}</span>
+            <span
+              class="material-icons-round sidebar__flecha"
+              [class.sidebar__flecha--abierta]="sidebarService.estaAbierto(seccion.id)"
+            >
+              expand_more
+            </span>
+          }
+        </button>
+
+        <!-- Submenú desplegable -->
+        @if (!sidebarService.colapsado()) {
+          <div
+            class="sidebar__submenu"
+            [class.sidebar__submenu--abierto]="sidebarService.estaAbierto(seccion.id)"
+          >
+            @for (elemento of seccion.elementos; track elemento.ruta) {
+              <a
+                [routerLink]="elemento.ruta"
+                routerLinkActive="sidebar__subitem--activo"
+                class="sidebar__subitem"
+                [title]="elemento.etiqueta"
+              >
+                <span class="sidebar__subitem-punto"></span>
+                {{ elemento.etiqueta }}
+              </a>
+            }
+          </div>
+        }
+
+      </div>
+    }
+  </nav>
+
+  <!-- Pie del sidebar -->
+  <div class="sidebar__pie">
+    <div class="sidebar__divisor"></div>
+    <button
+      class="sidebar__item sidebar__item--pie"
+      (click)="sidebarService.toggleSidebar()"
+      [title]="sidebarService.colapsado() ? 'Expandir menú' : 'Colapsar menú'"
+    >
+      <span class="material-icons-round sidebar__icono">
+        {{ sidebarService.colapsado() ? 'chevron_right' : 'chevron_left' }}
+      </span>
+      @if (!sidebarService.colapsado()) {
+        <span class="sidebar__etiqueta">Colapsar menú</span>
+      }
+    </button>
+  </div>
+
+</aside>

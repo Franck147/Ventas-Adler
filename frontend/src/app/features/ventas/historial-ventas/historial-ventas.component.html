@@ -1,0 +1,139 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Historial de Ventas</h1>
+    <p>Registro de todos los comprobantes emitidos</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button mat-stroked-button>
+      <span class="material-icons-round">file_download</span> Exportar
+    </button>
+    <a routerLink="/dashboard/ventas/punto-de-venta" mat-raised-button color="primary">
+      <span class="material-icons-round">point_of_sale</span> Nueva Venta
+    </a>
+  </div>
+</div>
+
+<!-- KPIs del día -->
+<div class="ventas-kpis">
+  @for (kpi of kpis(); track kpi.titulo) {
+    <div class="kpi" [style.border-left-color]="kpi.color">
+      <div class="kpi__valor" [style.color]="kpi.color">{{ kpi.valor }}</div>
+      <div class="kpi__titulo">{{ kpi.titulo }}</div>
+    </div>
+  }
+</div>
+
+<!-- Filtros -->
+<div class="tarjeta filtros-tarjeta">
+  <div class="filtros-fila">
+    <mat-form-field appearance="outline" class="filtro-busqueda">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Buscar por N°, cliente..." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filtro-fecha">
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filtro-fecha">
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filtro-pago">
+      <mat-label>Tipo de pago</mat-label>
+      <mat-select>
+        <mat-option value="">Todos los pagos</mat-option>
+        <mat-option value="efectivo">Efectivo</mat-option>
+        <mat-option value="tarjeta">Tarjeta</mat-option>
+        <mat-option value="transferencia">Transferencia</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+</div>
+
+<div class="tarjeta tabla-tarjeta">
+  <table mat-table [dataSource]="ventas()">
+
+    <ng-container matColumnDef="numero">
+      <mat-header-cell *matHeaderCellDef>N° Venta</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="codigo-chip">{{ venta.numero }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="text-muted text-sm">{{ venta.fecha }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="cliente">
+      <mat-header-cell *matHeaderCellDef>Cliente</mat-header-cell>
+      <mat-cell *matCellDef="let venta">{{ venta.cliente }}</mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="items">
+      <mat-header-cell *matHeaderCellDef>Ítems</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="text-muted">{{ venta.items }} prod.</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="subtotal">
+      <mat-header-cell *matHeaderCellDef>Subtotal</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="text-muted">S/ {{ venta.subtotal | number:'1.2-2' }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="total">
+      <mat-header-cell *matHeaderCellDef>Total</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="fw-600 color-exito">S/ {{ venta.total | number:'1.2-2' }}</span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="tipoPago">
+      <mat-header-cell *matHeaderCellDef>Tipo Pago</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span class="badge-pago badge-pago--{{ venta.tipoPago }}">
+          <span class="material-icons-round">
+            {{ venta.tipoPago === 'efectivo' ? 'payments' : venta.tipoPago === 'tarjeta' ? 'credit_card' : 'account_balance' }}
+          </span>
+          {{ venta.tipoPago | titlecase }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <span [class]="'badge ' + (venta.estado === 'completada' ? 'badge--exito' : 'badge--peligro')">
+          {{ venta.estado | titlecase }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+      <mat-cell *matCellDef="let venta">
+        <div class="d-flex gap-1">
+          <button mat-icon-button matTooltip="Ver detalle">
+            <span class="material-icons-round">visibility</span>
+          </button>
+          <button mat-icon-button matTooltip="Imprimir comprobante">
+            <span class="material-icons-round">print</span>
+          </button>
+        </div>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnas"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
+  </table>
+
+  <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+</div>

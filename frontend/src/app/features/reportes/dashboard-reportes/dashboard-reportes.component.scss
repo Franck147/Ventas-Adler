@@ -1,0 +1,328 @@
+.filtro-periodo {
+  width: 180px;
+}
+
+/* ── KPIs ── */
+.kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  background: var(--fondo-tarjeta);
+  border: 1.5px solid;
+  border-radius: var(--borde-radio-lg);
+  padding: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  box-shadow: var(--sombra-sm);
+  transition: box-shadow var(--transicion);
+}
+
+.kpi-card:hover {
+  box-shadow: var(--sombra-md);
+}
+
+.kpi-card__icono {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--borde-radio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-card__icono .material-icons-round {
+  font-size: 24px;
+}
+
+.kpi-card__titulo {
+  font-size: var(--fuente-tamano-xs);
+  color: var(--texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.kpi-card__valor {
+  font-size: 1.625rem;
+  font-weight: 700;
+  color: var(--texto-primario);
+  line-height: 1.2;
+  margin-bottom: 0.375rem;
+}
+
+.kpi-card__cambio {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.kpi-card__cambio .material-icons-round {
+  font-size: 14px;
+}
+
+.kpi-card__cambio--positivo {
+  color: var(--color-exito);
+}
+
+.kpi-card__cambio--negativo {
+  color: var(--color-peligro);
+}
+
+/* ── Layout de filas ── */
+.reportes-fila {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.reportes-fila--3col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ── Gráfico de barras ── */
+.grafico-card .tarjeta__encabezado {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grafico-barras {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 200px;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid var(--borde-color);
+}
+
+.grafico-grupo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  height: 100%;
+}
+
+.grafico-barras-par {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  flex: 1;
+  width: 100%;
+  justify-content: center;
+}
+
+.barra {
+  width: 18px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.5s ease;
+  min-height: 4px;
+}
+
+.barra--ventas {
+  background: var(--color-primario);
+}
+
+.barra--compras {
+  background: var(--color-info);
+}
+
+.barra:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.grafico-etiqueta {
+  font-size: 0.7rem;
+  color: var(--texto-terciario);
+  text-align: center;
+}
+
+.leyenda-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ── Productos top ── */
+.productos-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.prod-top-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.prod-top-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primario-bg);
+  color: var(--color-primario);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.prod-top-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.prod-top-nombre {
+  font-size: var(--fuente-tamano-sm);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prod-top-barra-wrap {
+  height: 6px;
+  background: var(--fondo-app);
+  border-radius: 3px;
+}
+
+.prod-top-barra {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primario), #818cf8);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.prod-top-stats {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ── Tipo de pago (donut simulado) ── */
+.donut-contenedor {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.donut {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-primario) 0% 62%, var(--color-info) 62% 90%, var(--color-advertencia) 90% 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.donut::before {
+  content: '';
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: var(--fondo-tarjeta);
+  border-radius: 50%;
+}
+
+.donut__centro {
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.donut__total {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.donut__sub {
+  font-size: 0.65rem;
+  color: var(--texto-terciario);
+}
+
+.pago-leyenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pago-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Alertas de stock ── */
+.alertas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.alerta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--color-advertencia-bg);
+  border-radius: var(--borde-radio);
+  border-left: 3px solid var(--color-advertencia);
+}
+
+.alerta-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Actividad reciente ── */
+.actividad-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.actividad-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.actividad-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--borde-radio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.actividad-icono .material-icons-round {
+  font-size: 18px;
+}
+
+.actividad-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.actividad-valor {
+  white-space: nowrap;
+}

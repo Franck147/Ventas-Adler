@@ -1,0 +1,110 @@
+.filtros-contenedor {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+}
+
+.filtros-fila {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    margin-bottom: 0;
+  }
+}
+
+.buscador-field {
+  flex: 1;
+  min-width: 220px;
+}
+
+.tabla-tarjeta {
+  padding: 0;
+}
+
+.tabla-mat {
+  width: 100%;
+}
+
+.codigo-chip {
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: var(--fondo-app);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--borde-color);
+  color: var(--texto-secundario);
+}
+
+.producto-nombre {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.producto-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--borde-radio);
+  background: var(--color-primario-bg);
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.stock-celda {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.stock-numero {
+  font-weight: 600;
+  font-size: var(--fuente-tamano-sm);
+}
+
+.stock-bajo {
+  color: var(--color-peligro);
+}
+
+.stock-alerta {
+  font-size: 16px;
+  color: var(--color-advertencia);
+}
+
+.acciones-celda {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.btn-eliminar {
+  color: var(--color-peligro);
+}
+
+.estado-vacio-cell {
+  padding: 2rem;
+  text-align: center;
+}
+
+.estado-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  .material-icons-round {
+    font-size: 48px;
+    color: var(--texto-terciario);
+  }
+
+  p {
+    color: var(--texto-secundario);
+    margin: 0;
+  }
+}

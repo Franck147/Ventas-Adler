@@ -1,0 +1,14 @@
+.formulario-contenedor {
+  max-width: 700px;
+}
+
+.grid-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+
+.campo-ancho-completo {
+  width: 100%;
+  margin-bottom: 1rem;
+}

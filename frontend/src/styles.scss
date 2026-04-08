@@ -2,6 +2,68 @@
    ESTILOS GLOBALES - Sistema de Ventas
    ============================================= */
 
+/* Angular Material Theme (M2 - compatible con Angular 17) */
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$ventas-primary: mat.define-palette(mat.$indigo-palette);
+$ventas-accent:  mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$ventas-warn:    mat.define-palette(mat.$red-palette);
+
+$ventas-theme: mat.define-light-theme((
+  color: (
+    primary: $ventas-primary,
+    accent:  $ventas-accent,
+    warn:    $ventas-warn,
+  ),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($ventas-theme);
+
+/* Overrides para integrar Material con el diseño del sistema */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-table {
+  width: 100%;
+  background: var(--fondo-tarjeta) !important;
+}
+
+.mat-mdc-row:hover .mat-mdc-cell {
+  background: #fafafa;
+}
+
+.mat-mdc-header-cell {
+  font-weight: 600 !important;
+  color: var(--texto-secundario) !important;
+  font-size: var(--fuente-tamano-xs) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mat-mdc-cell {
+  color: var(--texto-primario);
+  font-size: var(--fuente-tamano-sm);
+}
+
+.mat-mdc-paginator {
+  background: transparent !important;
+  border-top: 1px solid var(--borde-color);
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #1e293b;
+  --mdc-snackbar-supporting-text-color: #f1f5f9;
+}
+
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 16px;
+}
+
 /* Variables de diseño */
 :root {
   /* Paleta de colores principal */

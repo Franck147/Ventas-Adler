@@ -14,64 +14,8 @@ import { SidebarService } from '../../core/services/sidebar.service';
   selector: 'app-dashboard-layout',
   standalone: true,
   imports: [CommonModule, RouterOutlet, SidebarComponent, HeaderComponent],
-  template: `
-    <div class="layout" [class.layout--colapsado]="sidebarService.colapsado()">
-      <!-- Sidebar lateral -->
-      <app-sidebar class="layout__sidebar" />
-
-      <!-- Área de contenido principal -->
-      <div class="layout__contenido">
-        <!-- Header superior -->
-        <app-header class="layout__header" />
-
-        <!-- Área de vistas (Router Outlet) -->
-        <main class="layout__main">
-          <router-outlet />
-        </main>
-      </div>
-    </div>
-  `,
-  styles: [`
-    :host { display: block; height: 100vh; overflow: hidden; }
-
-    .layout {
-      display: grid;
-      grid-template-columns: var(--sidebar-ancho) 1fr;
-      grid-template-rows: 1fr;
-      height: 100vh;
-      transition: grid-template-columns var(--transicion-lenta);
-
-      &--colapsado {
-        grid-template-columns: var(--sidebar-ancho-colapsado) 1fr;
-      }
-    }
-
-    .layout__sidebar {
-      grid-column: 1;
-      grid-row: 1;
-      z-index: 100;
-    }
-
-    .layout__contenido {
-      grid-column: 2;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-      min-width: 0;
-    }
-
-    .layout__header {
-      flex-shrink: 0;
-    }
-
-    .layout__main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1.75rem 2rem;
-      background: var(--fondo-app);
-    }
-  `],
+  templateUrl: './dashboard-layout.component.html',
+  styleUrl: './dashboard-layout.component.scss',
 })
 export class DashboardLayoutComponent {
   readonly sidebarService = inject(SidebarService);

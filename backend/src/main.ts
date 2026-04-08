@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { RespuestaInterceptor } from './common/interceptors/respuesta.interceptor';
 
 async function iniciarServidor() {
   const app = await NestFactory.create(AppModule);
@@ -17,6 +18,9 @@ async function iniciarServidor() {
       transform: true,
     }),
   );
+
+  // Interceptor global para formato de respuesta consistente
+  app.useGlobalInterceptors(new RespuestaInterceptor());
 
   // Configuración de CORS para el frontend Angular
   app.enableCors({

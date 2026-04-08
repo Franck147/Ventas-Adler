@@ -1,0 +1,38 @@
+.permisos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.modulo-icono {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--borde-radio-sm);
+  background: var(--color-primario-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modulo-icono .material-icons-round {
+  font-size: 18px;
+  color: var(--color-primario);
+}
+
+.permisos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.permiso-toggle {
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--borde-radio-sm);
+  transition: background var(--transicion);
+}
+
+.permiso-toggle:hover {
+  background: var(--fondo-app);
+}

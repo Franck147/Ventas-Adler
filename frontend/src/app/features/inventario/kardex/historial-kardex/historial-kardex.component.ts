@@ -1,6 +1,15 @@
 import { Component, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 interface MovimientoKardex {
   id: string;
@@ -18,151 +27,30 @@ interface MovimientoKardex {
 @Component({
   selector: 'app-historial-kardex',
   standalone: true,
-  imports: [CommonModule, RouterLink],
-  template: `
-    <div class="pagina-encabezado">
-      <div class="pagina-encabezado__info">
-        <h1>Kardex - Historial</h1>
-        <p>Registro de todos los movimientos de inventario</p>
-      </div>
-      <div class="pagina-encabezado__acciones">
-        <button class="btn btn--fantasma">
-          <span class="material-icons-round">file_download</span> Exportar
-        </button>
-      </div>
-    </div>
-
-    <!-- Resumen rápido -->
-    <div class="kardex-resumen">
-      <div class="kardex-stat kardex-stat--entrada">
-        <span class="material-icons-round">arrow_downward</span>
-        <div>
-          <div class="kardex-stat__valor">{{ totalEntradas() }}</div>
-          <div class="kardex-stat__etiqueta">Entradas del mes</div>
-        </div>
-      </div>
-      <div class="kardex-stat kardex-stat--salida">
-        <span class="material-icons-round">arrow_upward</span>
-        <div>
-          <div class="kardex-stat__valor">{{ totalSalidas() }}</div>
-          <div class="kardex-stat__etiqueta">Salidas del mes</div>
-        </div>
-      </div>
-      <div class="kardex-stat">
-        <span class="material-icons-round">tune</span>
-        <div>
-          <div class="kardex-stat__valor">{{ totalAjustes() }}</div>
-          <div class="kardex-stat__etiqueta">Ajustes del mes</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Filtros -->
-    <div class="tarjeta" style="margin-bottom: 1.25rem; padding: 1rem 1.25rem;">
-      <div class="d-flex gap-1 items-center" style="flex-wrap: wrap;">
-        <div class="buscador">
-          <span class="material-icons-round">search</span>
-          <input type="text" placeholder="Buscar producto..." />
-        </div>
-        <select class="filtro-select">
-          <option value="">Todos los tipos</option>
-          <option value="entrada">Entradas</option>
-          <option value="salida">Salidas</option>
-          <option value="ajuste">Ajustes</option>
-        </select>
-        <input type="date" class="filtro-select" />
-        <input type="date" class="filtro-select" />
-      </div>
-    </div>
-
-    <!-- Tabla -->
-    <div class="tarjeta" style="padding: 0;">
-      <div class="tabla-contenedor">
-        <table class="tabla">
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Producto</th>
-              <th>Tipo</th>
-              <th>Cantidad</th>
-              <th>P. Unitario</th>
-              <th>Total</th>
-              <th>Referencia</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (mov of movimientos(); track mov.id) {
-              <tr>
-                <td class="text-muted text-sm">{{ mov.fecha }}</td>
-                <td>
-                  <a [routerLink]="['/dashboard/inventario/kardex/producto', mov.id]"
-                     class="link-producto">{{ mov.producto }}</a>
-                </td>
-                <td>
-                  <span [class]="'badge badge-tipo badge-tipo--' + mov.tipo">
-                    <span class="material-icons-round">
-                      {{ mov.tipo === 'entrada' ? 'arrow_downward' : mov.tipo === 'salida' ? 'arrow_upward' : 'tune' }}
-                    </span>
-                    {{ mov.tipo | titlecase }}
-                  </span>
-                </td>
-                <td>
-                  <span [class]="mov.tipo === 'entrada' ? 'cant-entrada' : 'cant-salida'">
-                    {{ mov.tipo === 'entrada' ? '+' : '-' }}{{ mov.cantidad }}
-                  </span>
-                </td>
-                <td class="text-muted">S/ {{ mov.precioUnitario | number:'1.2-2' }}</td>
-                <td class="fw-600">S/ {{ mov.total | number:'1.2-2' }}</td>
-                <td class="text-sm text-muted">{{ mov.tipoReferencia }} #{{ mov.referencia }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .kardex-resumen {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 1rem; margin-bottom: 1.25rem;
-    }
-    .kardex-stat {
-      background: var(--fondo-tarjeta);
-      border: 1px solid var(--borde-color);
-      border-radius: var(--borde-radio-lg);
-      padding: 1rem 1.25rem;
-      display: flex; align-items: center; gap: 1rem;
-      box-shadow: var(--sombra-sm);
-      .material-icons-round { font-size: 28px; color: var(--texto-terciario); }
-      &--entrada .material-icons-round { color: var(--color-exito); }
-      &--salida .material-icons-round { color: var(--color-peligro); }
-      &__valor { font-size: 1.5rem; font-weight: 700; color: var(--texto-primario); }
-      &__etiqueta { font-size: var(--fuente-tamano-xs); color: var(--texto-secundario); }
-    }
-    .filtro-select {
-      padding: 0.5rem 0.75rem; border: 1px solid var(--borde-color);
-      border-radius: var(--borde-radio); font-size: var(--fuente-tamano-sm);
-      color: var(--texto-primario); background: var(--fondo-input); outline: none;
-      font-family: var(--fuente-base);
-    }
-    .badge-tipo {
-      display: inline-flex; align-items: center; gap: 0.25rem;
-      .material-icons-round { font-size: 13px; }
-      &--entrada { background: var(--color-exito-bg); color: #166534; }
-      &--salida { background: var(--color-peligro-bg); color: #991b1b; }
-      &--ajuste { background: var(--color-advertencia-bg); color: #92400e; }
-    }
-    .cant-entrada { color: var(--color-exito); font-weight: 600; }
-    .cant-salida { color: var(--color-peligro); font-weight: 600; }
-    .link-producto { color: var(--color-primario); text-decoration: none; font-weight: 500;
-      &:hover { text-decoration: underline; } }
-  `],
+  imports: [
+    CommonModule,
+    RouterLink,
+    MatTableModule,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatSnackBarModule,
+  ],
+  templateUrl: './historial-kardex.component.html',
+  styleUrl: './historial-kardex.component.scss',
 })
 export class HistorialKardexComponent implements OnInit {
+  readonly columnas = ['fecha', 'producto', 'tipo', 'cantidad', 'precioUnitario', 'total', 'referencia'];
   readonly movimientos = signal<MovimientoKardex[]>([]);
   readonly totalEntradas = signal(0);
   readonly totalSalidas = signal(0);
   readonly totalAjustes = signal(0);
+
+  constructor(private snackBar: MatSnackBar) {}
 
   ngOnInit(): void {
     const datos: MovimientoKardex[] = [
@@ -176,5 +64,9 @@ export class HistorialKardexComponent implements OnInit {
     this.totalEntradas.set(datos.filter((m) => m.tipo === 'entrada').length);
     this.totalSalidas.set(datos.filter((m) => m.tipo === 'salida').length);
     this.totalAjustes.set(datos.filter((m) => m.tipo === 'ajuste').length);
+  }
+
+  exportar(): void {
+    this.snackBar.open('Exportando historial...', 'Cerrar', { duration: 3000 });
   }
 }

@@ -2,6 +2,10 @@ import { Component, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 interface GrupoPermisos {
   modulo: string;
@@ -13,90 +17,26 @@ interface GrupoPermisos {
 @Component({
   selector: 'app-permisos-rol',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  template: `
-    <div class="pagina-encabezado">
-      <div class="pagina-encabezado__info">
-        <h1>Permisos del Rol: {{ nombreRol() }}</h1>
-        <p>Configura qué acciones puede realizar este rol</p>
-      </div>
-      <div class="pagina-encabezado__acciones">
-        <a routerLink="/dashboard/admin/roles" class="btn btn--fantasma">
-          <span class="material-icons-round">arrow_back</span> Volver
-        </a>
-        <button class="btn btn--primario" (click)="guardar()">
-          <span class="material-icons-round">save</span> Guardar Permisos
-        </button>
-      </div>
-    </div>
-
-    <div class="permisos-grid">
-      @for (grupo of grupos(); track grupo.modulo) {
-        <div class="tarjeta">
-          <div class="tarjeta__encabezado">
-            <div class="d-flex items-center gap-1">
-              <div class="modulo-icono">
-                <span class="material-icons-round">{{ grupo.icono }}</span>
-              </div>
-              <h3 class="tarjeta__titulo">{{ grupo.modulo }}</h3>
-            </div>
-            <button class="btn btn--fantasma btn--sm" (click)="toggleGrupo(grupo)">
-              {{ todosActivos(grupo) ? 'Desmarcar todo' : 'Marcar todo' }}
-            </button>
-          </div>
-          <div class="permisos-lista">
-            @for (permiso of grupo.permisos; track permiso.clave) {
-              <label class="permiso-toggle">
-                <input
-                  type="checkbox"
-                  [(ngModel)]="permiso.activo"
-                  [ngModelOptions]="{standalone: true}"
-                />
-                <div class="permiso-toggle__check"></div>
-                <span>{{ permiso.etiqueta }}</span>
-              </label>
-            }
-          </div>
-        </div>
-      }
-    </div>
-  `,
-  styles: [`
-    .permisos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
-    .modulo-icono {
-      width: 34px; height: 34px; border-radius: var(--borde-radio-sm);
-      background: var(--color-primario-bg); display: flex; align-items: center; justify-content: center;
-      .material-icons-round { font-size: 18px; color: var(--color-primario); }
-    }
-    .permisos-lista { display: flex; flex-direction: column; gap: 0.5rem; }
-    .permiso-toggle {
-      display: flex; align-items: center; gap: 0.75rem; cursor: pointer;
-      padding: 0.5rem; border-radius: var(--borde-radio-sm);
-      transition: background var(--transicion);
-      &:hover { background: var(--fondo-app); }
-      input { display: none; }
-      &__check {
-        width: 18px; height: 18px; border-radius: 4px;
-        border: 2px solid var(--borde-color); flex-shrink: 0;
-        transition: all var(--transicion); background: white;
-        position: relative;
-      }
-      input:checked + &__check {
-        background: var(--color-primario); border-color: var(--color-primario);
-        &::after {
-          content: '✓'; position: absolute; top: 50%; left: 50%;
-          transform: translate(-50%, -50%); color: white; font-size: 12px; font-weight: 700;
-        }
-      }
-      span { font-size: var(--fuente-tamano-sm); color: var(--texto-primario); }
-    }
-  `],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatCheckboxModule,
+    MatSnackBarModule,
+  ],
+  templateUrl: './permisos-rol.component.html',
+  styleUrl: './permisos-rol.component.scss',
 })
 export class PermisosRolComponent implements OnInit {
   readonly nombreRol = signal('Vendedor');
   readonly grupos = signal<GrupoPermisos[]>([]);
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private snackBar: MatSnackBar,
+  ) {}
 
   ngOnInit(): void {
     const rolId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -153,6 +93,6 @@ export class PermisosRolComponent implements OnInit {
   }
 
   guardar(): void {
-    alert('Permisos guardados exitosamente');
+    this.snackBar.open('Permisos guardados exitosamente', 'Cerrar', { duration: 3000 });
   }
 }

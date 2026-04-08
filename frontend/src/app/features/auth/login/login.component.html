@@ -1,0 +1,74 @@
+<div class="login-wrapper">
+  <div class="login-ilustracion">
+    <div class="login-ilustracion__contenido">
+      <div class="login-logo">
+        <span class="material-icons-round">storefront</span>
+      </div>
+      <h2>Sistema de Ventas</h2>
+      <p>Gestiona tu inventario, compras y ventas desde un solo lugar.</p>
+    </div>
+  </div>
+
+  <div class="login-formulario">
+    <div class="login-formulario__caja">
+      <div class="login-formulario__encabezado">
+        <h1>Bienvenido</h1>
+        <p>Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <form [formGroup]="formulario" (ngSubmit)="iniciarSesion()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Correo electrónico</mat-label>
+          <input
+            matInput
+            id="correo"
+            type="email"
+            formControlName="correo"
+            placeholder="usuario@empresa.com"
+            autocomplete="email"
+          />
+          <mat-error *ngIf="formulario.get('correo')?.invalid">Ingresa un correo válido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            id="contrasena"
+            [type]="mostrarContrasena() ? 'text' : 'password'"
+            formControlName="contrasena"
+            placeholder="Tu contraseña"
+            autocomplete="current-password"
+          />
+          <button matSuffix mat-icon-button type="button" (click)="toggleContrasena()">
+            <span class="material-icons-round">
+              {{ mostrarContrasena() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+          <mat-error *ngIf="formulario.get('contrasena')?.invalid">La contraseña es requerida</mat-error>
+        </mat-form-field>
+
+        @if (errorMensaje()) {
+          <div class="alerta-error">
+            <span class="material-icons-round">error_outline</span>
+            {{ errorMensaje() }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          mat-raised-button
+          color="primary"
+          class="btn-submit"
+          [disabled]="formulario.invalid || cargando()"
+        >
+          @if (cargando()) {
+            <span class="spinner"></span> Iniciando sesión...
+          } @else {
+            <span class="material-icons-round">login</span> Iniciar Sesión
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

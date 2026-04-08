@@ -1,0 +1,71 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Nuevo Proveedor</h1>
+    <p>Registra un nuevo proveedor en el sistema</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <a routerLink="/dashboard/compras/proveedores" mat-stroked-button>
+      <span class="material-icons-round">arrow_back</span> Volver
+    </a>
+  </div>
+</div>
+
+<div class="formulario-contenedor">
+  <div class="tarjeta">
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="tarjeta__encabezado">
+        <h3 class="tarjeta__titulo">Datos del Proveedor</h3>
+      </div>
+
+      <div class="grid-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre / Razón Social *</mat-label>
+          <input matInput formControlName="nombre" placeholder="Ej: TechWorld SAC" />
+          <mat-error *ngIf="formulario.get('nombre')?.hasError('required')">Campo requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>RUC</mat-label>
+          <input matInput formControlName="ruc" placeholder="20123456789" maxlength="11" />
+          <mat-error *ngIf="formulario.get('ruc')?.hasError('minlength') || formulario.get('ruc')?.hasError('maxlength')">
+            El RUC debe tener 11 dígitos
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Persona de Contacto</mat-label>
+          <input matInput formControlName="contacto" placeholder="Nombre del contacto" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="tel" formControlName="telefono" placeholder="987 654 321" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" formControlName="correo" placeholder="ventas@proveedor.com" />
+          <mat-error *ngIf="formulario.get('correo')?.hasError('email')">Correo inválido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Dirección</mat-label>
+          <input matInput formControlName="direccion" placeholder="Av. Ejemplo 123" />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="campo-ancho-completo">
+        <mat-label>Notas adicionales</mat-label>
+        <textarea matInput formControlName="notas" rows="3"
+          placeholder="Condiciones de pago, plazos de entrega..."></textarea>
+      </mat-form-field>
+
+      <div class="d-flex gap-1">
+        <button type="submit" mat-raised-button color="primary" [disabled]="formulario.invalid">
+          <span class="material-icons-round">save</span> Guardar Proveedor
+        </button>
+        <a routerLink="/dashboard/compras/proveedores" mat-stroked-button>Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>

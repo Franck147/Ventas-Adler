@@ -1,0 +1,79 @@
+.nueva-compra-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.panel-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.agregar-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.buscador-field {
+  flex: 1;
+}
+
+.input-tabla {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--borde-color);
+  border-radius: var(--borde-radio-sm);
+  font-size: var(--fuente-tamano-sm);
+  width: 80px;
+  outline: none;
+  font-family: var(--fuente-base);
+}
+
+.input-tabla:focus {
+  border-color: var(--color-primario);
+}
+
+.tabla-items {
+  margin-top: 1rem;
+}
+
+.btn-peligro {
+  color: var(--color-peligro);
+}
+
+.estado-vacio--items {
+  padding: 2rem;
+}
+
+.resumen-compra {
+  position: sticky;
+  top: 1rem;
+}
+
+.resumen-linea {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--borde-color);
+  font-size: var(--fuente-tamano-sm);
+  color: var(--texto-secundario);
+}
+
+.resumen-linea--total {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--texto-primario);
+  border-bottom: none;
+  padding-top: 0.875rem;
+}
+
+.campo-observaciones {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.btn-registrar {
+  width: 100%;
+}

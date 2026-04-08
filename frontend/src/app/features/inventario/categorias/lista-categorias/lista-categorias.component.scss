@@ -1,0 +1,64 @@
+.categorias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.categoria-card {
+  background: var(--fondo-tarjeta);
+  border: 1px solid var(--borde-color);
+  border-radius: var(--borde-radio-lg);
+  padding: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  box-shadow: var(--sombra-sm);
+  transition: box-shadow var(--transicion);
+}
+
+.categoria-card:hover {
+  box-shadow: var(--sombra-md);
+}
+
+.categoria-card__icono {
+  width: 44px;
+  height: 44px;
+  background: var(--color-primario-bg);
+  border-radius: var(--borde-radio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.categoria-card__icono .material-icons-round {
+  font-size: 22px;
+  color: var(--color-primario);
+}
+
+.categoria-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.categoria-card__info h3 {
+  font-size: var(--fuente-tamano-base);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.categoria-card__info p {
+  font-size: var(--fuente-tamano-xs);
+  color: var(--texto-secundario);
+  margin-bottom: 0.5rem;
+}
+
+.categoria-card__acciones {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.btn-eliminar {
+  color: var(--color-peligro);
+}

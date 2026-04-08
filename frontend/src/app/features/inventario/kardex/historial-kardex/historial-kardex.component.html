@@ -1,0 +1,144 @@
+<div class="pagina-encabezado">
+  <div class="pagina-encabezado__info">
+    <h1>Kardex - Historial</h1>
+    <p>Registro de todos los movimientos de inventario</p>
+  </div>
+  <div class="pagina-encabezado__acciones">
+    <button mat-stroked-button>
+      <span class="material-icons-round">file_download</span>
+      Exportar
+    </button>
+  </div>
+</div>
+
+<!-- Resumen rápido -->
+<div class="kardex-resumen">
+  <div class="kardex-stat kardex-stat--entrada">
+    <span class="material-icons-round">arrow_downward</span>
+    <div>
+      <div class="kardex-stat__valor">{{ totalEntradas() }}</div>
+      <div class="kardex-stat__etiqueta">Entradas del mes</div>
+    </div>
+  </div>
+  <div class="kardex-stat kardex-stat--salida">
+    <span class="material-icons-round">arrow_upward</span>
+    <div>
+      <div class="kardex-stat__valor">{{ totalSalidas() }}</div>
+      <div class="kardex-stat__etiqueta">Salidas del mes</div>
+    </div>
+  </div>
+  <div class="kardex-stat">
+    <span class="material-icons-round">tune</span>
+    <div>
+      <div class="kardex-stat__valor">{{ totalAjustes() }}</div>
+      <div class="kardex-stat__etiqueta">Ajustes del mes</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtros -->
+<div class="tarjeta filtros-contenedor">
+  <div class="filtros-fila">
+    <mat-form-field appearance="outline" class="buscador-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Buscar producto..." />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-select placeholder="Todos los tipos">
+        <mat-option value="">Todos los tipos</mat-option>
+        <mat-option value="entrada">Entradas</mat-option>
+        <mat-option value="salida">Salidas</mat-option>
+        <mat-option value="ajuste">Ajustes</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha inicio</mat-label>
+      <input matInput type="date" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha fin</mat-label>
+      <input matInput type="date" />
+    </mat-form-field>
+  </div>
+</div>
+
+<!-- Tabla -->
+<div class="tarjeta tabla-tarjeta">
+  <table mat-table [dataSource]="movimientos()" class="tabla-mat w-full">
+
+    <!-- Fecha -->
+    <ng-container matColumnDef="fecha">
+      <mat-header-cell *matHeaderCellDef>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-muted text-sm">{{ row.fecha }}</mat-cell>
+    </ng-container>
+
+    <!-- Producto -->
+    <ng-container matColumnDef="producto">
+      <mat-header-cell *matHeaderCellDef>Producto</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <a [routerLink]="['/dashboard/inventario/kardex/producto', row.id]"
+           class="link-producto">{{ row.producto }}</a>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Tipo -->
+    <ng-container matColumnDef="tipo">
+      <mat-header-cell *matHeaderCellDef>Tipo</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span [class]="'badge badge-tipo badge-tipo--' + row.tipo">
+          <span class="material-icons-round">
+            {{ row.tipo === 'entrada' ? 'arrow_downward' : row.tipo === 'salida' ? 'arrow_upward' : 'tune' }}
+          </span>
+          {{ row.tipo | titlecase }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Cantidad -->
+    <ng-container matColumnDef="cantidad">
+      <mat-header-cell *matHeaderCellDef>Cantidad</mat-header-cell>
+      <mat-cell *matCellDef="let row">
+        <span [class]="row.tipo === 'entrada' ? 'cant-entrada' : 'cant-salida'">
+          {{ row.tipo === 'entrada' ? '+' : '-' }}{{ row.cantidad }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Precio Unitario -->
+    <ng-container matColumnDef="precioUnitario">
+      <mat-header-cell *matHeaderCellDef>P. Unitario</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-muted">
+        S/ {{ row.precioUnitario | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Total -->
+    <ng-container matColumnDef="total">
+      <mat-header-cell *matHeaderCellDef>Total</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="fw-600">
+        S/ {{ row.total | number:'1.2-2' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Referencia -->
+    <ng-container matColumnDef="referencia">
+      <mat-header-cell *matHeaderCellDef>Referencia</mat-header-cell>
+      <mat-cell *matCellDef="let row" class="text-sm text-muted">
+        {{ row.tipoReferencia }} #{{ row.referencia }}
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="columnas"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
+  </table>
+
+  <mat-paginator
+    [pageSize]="10"
+    [pageSizeOptions]="[5, 10, 25]"
+    showFirstLastButtons
+    aria-label="Seleccionar página">
+  </mat-paginator>
+</div>
