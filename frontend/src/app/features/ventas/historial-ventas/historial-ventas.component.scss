@@ -44,8 +44,26 @@
   min-width: 200px;
 }
 
-.filtro-fecha {
-  width: 160px;
+.filtro-rango-fecha {
+  width: 280px;
+}
+
+/* Personalización del calendario */
+.mat-datepicker-content {
+  border-radius: 16px !important;
+  box-shadow: var(--sombra-xl) !important;
+}
+
+.mat-calendar-body-selected {
+  background-color: var(--color-primario) !important;
+}
+
+.mat-calendar-body-in-range::before {
+  background: var(--color-primario-bg) !important;
+}
+
+.mat-calendar-body-today:not(.mat-calendar-body-selected) {
+  border-color: var(--color-primario) !important;
 }
 
 .filtro-pago {

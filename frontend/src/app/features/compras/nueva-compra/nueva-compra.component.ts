@@ -1,7 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { RouterLink, Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,6 +10,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { catchError } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
+import { ComprasService } from '../../../core/services/compras.service';
+import { ProveedoresService, Proveedor } from '../../../core/services/proveedores.service';
+import { ProductosService, Producto } from '../../../core/services/productos.service';
 
 interface ItemCompra {
   productoId: string;
@@ -26,6 +32,7 @@ interface ItemCompra {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     RouterLink,
     MatTableModule,
     MatButtonModule,
@@ -35,14 +42,23 @@ interface ItemCompra {
     MatSelectModule,
     MatOptionModule,
     MatTooltipModule,
+    MatSnackBarModule,
   ],
   templateUrl: './nueva-compra.component.html',
   styleUrl: './nueva-compra.component.scss',
 })
-export class NuevaCompraComponent {
+export class NuevaCompraComponent implements OnInit {
   readonly hoy = new Date().toISOString().split('T')[0];
   readonly items = signal<ItemCompra[]>([]);
   readonly columnasItems = ['nombre', 'cantidad', 'precioUnitario', 'subtotal', 'eliminar'];
+
+  readonly proveedores = signal<Proveedor[]>([]);
+  readonly productos = signal<Producto[]>([]);
+  readonly cargando = signal(false);
+
+  proveedorSeleccionadoId = '';
+  observacion = '';
+  terminoBusquedaProducto = '';
 
   readonly subtotal = computed(() =>
     this.items().reduce((acc, item) => acc + item.subtotal, 0),
@@ -50,18 +66,70 @@ export class NuevaCompraComponent {
   readonly igv = computed(() => this.subtotal() * 0.18);
   readonly total = computed(() => this.subtotal() + this.igv());
 
+  readonly productosFiltrados = computed(() => {
+    const t = this.terminoBusquedaProducto.toLowerCase();
+    if (!t) return this.productos();
+    return this.productos().filter(
+      (p) => p.nombre.toLowerCase().includes(t) || p.codigo.toLowerCase().includes(t),
+    );
+  });
+
+  constructor(
+    private comprasService: ComprasService,
+    private proveedoresService: ProveedoresService,
+    private productosService: ProductosService,
+    private snackBar: MatSnackBar,
+    private router: Router,
+  ) {}
+
+  ngOnInit(): void {
+    this.proveedoresService.obtenerTodos()
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar proveedores', 'Cerrar', { duration: 3000 });
+          return EMPTY;
+        }),
+      )
+      .subscribe((lista) => this.proveedores.set(lista));
+
+    this.productosService.obtenerTodos(1, 100)
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar productos', 'Cerrar', { duration: 3000 });
+          return EMPTY;
+        }),
+      )
+      .subscribe((resultado) => this.productos.set(resultado.datos));
+  }
+
   agregarItem(): void {
-    // En producción: abrir modal de búsqueda de productos
-    this.items.update((lista) => [
-      ...lista,
-      {
-        productoId: `prod-${Date.now()}`,
-        nombre: 'Producto de ejemplo',
-        cantidad: 1,
-        precioUnitario: 100,
-        subtotal: 100,
-      },
-    ]);
+    const producto = this.productosFiltrados()[0];
+    if (!producto) {
+      this.snackBar.open('No hay productos que coincidan con la búsqueda', 'Cerrar', { duration: 2500 });
+      return;
+    }
+    const yaExiste = this.items().find((i) => i.productoId === producto.id);
+    if (yaExiste) {
+      this.items.update((lista) =>
+        lista.map((i) =>
+          i.productoId === producto.id
+            ? { ...i, cantidad: i.cantidad + 1, subtotal: (i.cantidad + 1) * i.precioUnitario }
+            : i,
+        ),
+      );
+    } else {
+      this.items.update((lista) => [
+        ...lista,
+        {
+          productoId: producto.id,
+          nombre: producto.nombre,
+          cantidad: 1,
+          precioUnitario: producto.precio_compra,
+          subtotal: producto.precio_compra,
+        },
+      ]);
+    }
+    this.terminoBusquedaProducto = '';
   }
 
   actualizarCantidad(index: number, event: Event): void {
@@ -88,5 +156,45 @@ export class NuevaCompraComponent {
 
   eliminarItem(index: number): void {
     this.items.update((lista) => lista.filter((_, i) => i !== index));
+  }
+
+  registrarCompra(): void {
+    if (!this.proveedorSeleccionadoId) {
+      this.snackBar.open('Selecciona un proveedor', 'Cerrar', { duration: 2500 });
+      return;
+    }
+    if (this.items().length === 0) {
+      this.snackBar.open('Agrega al menos un producto', 'Cerrar', { duration: 2500 });
+      return;
+    }
+
+    this.cargando.set(true);
+    const dto = {
+      proveedor_id: this.proveedorSeleccionadoId,
+      items: this.items().map((item) => ({
+        producto_id: item.productoId,
+        cantidad: item.cantidad,
+        precio_unitario: item.precioUnitario,
+      })),
+      observacion: this.observacion || undefined,
+    };
+
+    this.comprasService.registrar(dto)
+      .pipe(
+        catchError((err) => {
+          this.cargando.set(false);
+          const mensaje = err?.error?.mensaje ?? 'Error al registrar la compra';
+          this.snackBar.open(mensaje, 'Cerrar', { duration: 4000, panelClass: ['snack-error'] });
+          return EMPTY;
+        }),
+      )
+      .subscribe(() => {
+        this.cargando.set(false);
+        this.snackBar.open('Compra registrada exitosamente', 'Cerrar', {
+          duration: 3000,
+          panelClass: ['snack-exito'],
+        });
+        this.router.navigate(['/dashboard/compras/historial']);
+      });
   }
 }

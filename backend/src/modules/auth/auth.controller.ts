@@ -30,4 +30,11 @@ export class AuthController {
   async cerrarSesion() {
     return this.authService.cerrarSesion();
   }
+
+  @Post('refrescar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Refrescar el token de acceso' })
+  async refrescar(@Body() body: { refreshToken: string }) {
+    return this.authService.refrescarToken(body.refreshToken);
+  }
 }

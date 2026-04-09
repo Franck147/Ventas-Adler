@@ -5,8 +5,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { catchError, EMPTY } from 'rxjs';
+import { CategoriasService } from '../../../../core/services/categorias.service';
 
-interface Categoria {
+interface CategoriaVista {
   id: string;
   nombre: string;
   descripcion: string;
@@ -25,30 +28,68 @@ interface Categoria {
     MatIconModule,
     MatTooltipModule,
     MatSnackBarModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './lista-categorias.component.html',
   styleUrl: './lista-categorias.component.scss',
 })
 export class ListaCategoriasComponent implements OnInit {
-  readonly categorias = signal<Categoria[]>([]);
+  readonly categorias = signal<CategoriaVista[]>([]);
+  readonly cargando = signal(false);
 
-  constructor(private snackBar: MatSnackBar) {}
+  constructor(
+    private snackBar: MatSnackBar,
+    private categoriasService: CategoriasService,
+  ) {}
 
   ngOnInit(): void {
-    this.categorias.set([
-      { id: '1', nombre: 'Electrónica', descripcion: 'Dispositivos y equipos electrónicos', totalProductos: 45, activo: true },
-      { id: '2', nombre: 'Periféricos', descripcion: 'Accesorios para computadoras', totalProductos: 28, activo: true },
-      { id: '3', nombre: 'Almacenamiento', descripcion: 'Discos, memorias y almacenamiento', totalProductos: 15, activo: true },
-      { id: '4', nombre: 'Audio', descripcion: 'Audífonos, parlantes y micrófonos', totalProductos: 12, activo: true },
-      { id: '5', nombre: 'Monitores', descripcion: 'Pantallas y displays', totalProductos: 8, activo: true },
-      { id: '6', nombre: 'Cables', descripcion: 'Cables y conectores', totalProductos: 32, activo: true },
-    ]);
+    this.cargarCategorias();
+  }
+
+  cargarCategorias(): void {
+    this.cargando.set(true);
+    this.categoriasService
+      .obtenerTodas()
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar categorías', 'Cerrar', {
+            duration: 4000,
+            panelClass: 'snack-error',
+          });
+          this.cargando.set(false);
+          return EMPTY;
+        }),
+      )
+      .subscribe((datos) => {
+        const vista: CategoriaVista[] = datos.map((c) => ({
+          id: c.id,
+          nombre: c.nombre,
+          descripcion: c.descripcion ?? '',
+          totalProductos: c.productos?.[0]?.count ?? 0,
+          activo: c.activo,
+        }));
+        this.categorias.set(vista);
+        this.cargando.set(false);
+      });
   }
 
   eliminar(id: string): void {
     if (confirm('¿Estás seguro de eliminar esta categoría?')) {
-      this.categorias.update((lista) => lista.filter((c) => c.id !== id));
-      this.snackBar.open('Categoría eliminada', 'Cerrar', { duration: 3000 });
+      this.categoriasService
+        .eliminar(id)
+        .pipe(
+          catchError(() => {
+            this.snackBar.open('Error al eliminar la categoría', 'Cerrar', {
+              duration: 4000,
+              panelClass: 'snack-error',
+            });
+            return EMPTY;
+          }),
+        )
+        .subscribe(() => {
+          this.snackBar.open('Categoría eliminada', 'Cerrar', { duration: 3000 });
+          this.cargarCategorias();
+        });
     }
   }
 }

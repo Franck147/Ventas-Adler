@@ -42,10 +42,7 @@
           <mat-label>Rol del sistema</mat-label>
           <mat-select formControlName="rolId">
             <mat-option value="">Seleccionar rol</mat-option>
-            <mat-option value="1">Administrador</mat-option>
-            <mat-option value="2">Vendedor</mat-option>
-            <mat-option value="3">Almacenero</mat-option>
-            <mat-option value="4">Cliente</mat-option>
+            <mat-option *ngFor="let rol of roles()" [value]="rol.id">{{ rol.nombre }}</mat-option>
           </mat-select>
         </mat-form-field>
 

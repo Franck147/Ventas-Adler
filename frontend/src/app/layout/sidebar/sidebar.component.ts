@@ -33,6 +33,23 @@ export class SidebarComponent {
 
   readonly secciones: SeccionMenu[] = [
     {
+      id: 'reportes',
+      etiqueta: 'Reportes',
+      icono: 'bar_chart',
+      elementos: [
+        { etiqueta: 'General', icono: 'dashboard', ruta: '/dashboard/reportes/general' },
+      ],
+    },
+    {
+      id: 'ventas',
+      etiqueta: 'Ventas',
+      icono: 'point_of_sale',
+      elementos: [
+        { etiqueta: 'Historial', icono: 'receipt', ruta: '/dashboard/ventas/historial' },
+        { etiqueta: 'Punto de Venta', icono: 'sell', ruta: '/dashboard/ventas/punto-de-venta' },
+      ],
+    },
+    {
       id: 'inventario',
       etiqueta: 'Inventario',
       icono: 'inventory_2',
@@ -53,29 +70,12 @@ export class SidebarComponent {
       ],
     },
     {
-      id: 'ventas',
-      etiqueta: 'Ventas',
-      icono: 'point_of_sale',
-      elementos: [
-        { etiqueta: 'Historial', icono: 'receipt', ruta: '/dashboard/ventas/historial' },
-        { etiqueta: 'Punto de Venta', icono: 'sell', ruta: '/dashboard/ventas/punto-de-venta' },
-      ],
-    },
-    {
       id: 'admin',
       etiqueta: 'Administración',
       icono: 'manage_accounts',
       elementos: [
         { etiqueta: 'Usuarios', icono: 'people', ruta: '/dashboard/admin/usuarios' },
         { etiqueta: 'Roles', icono: 'verified_user', ruta: '/dashboard/admin/roles' },
-      ],
-    },
-    {
-      id: 'reportes',
-      etiqueta: 'Reportes',
-      icono: 'bar_chart',
-      elementos: [
-        { etiqueta: 'General', icono: 'dashboard', ruta: '/dashboard/reportes/general' },
       ],
     },
   ];

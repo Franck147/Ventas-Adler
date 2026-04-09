@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +7,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { catchError } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
+import { VentasService } from '../../../core/services/ventas.service';
+import { ProductosService } from '../../../core/services/productos.service';
 
 interface ProductoPOS {
   id: string;
@@ -39,7 +43,7 @@ interface ItemCarrito {
   templateUrl: './punto-de-venta.component.html',
   styleUrl: './punto-de-venta.component.scss',
 })
-export class PuntoDeVentaComponent {
+export class PuntoDeVentaComponent implements OnInit {
   terminoBusqueda = '';
   descuento = 0;
   readonly tipoPagoSeleccionado = signal<string>('efectivo');
@@ -51,23 +55,41 @@ export class PuntoDeVentaComponent {
     { valor: 'transferencia', etiqueta: 'Transf.', icono: 'account_balance' },
   ];
 
-  readonly catalogoProductos: ProductoPOS[] = [
-    { id: '1', codigo: 'P001', nombre: 'Laptop HP 15"', precio: 1200, stock: 15 },
-    { id: '2', codigo: 'P002', nombre: 'Mouse Inalámbrico', precio: 49.9, stock: 3 },
-    { id: '3', codigo: 'P003', nombre: 'Teclado Mecánico', precio: 150, stock: 8 },
-    { id: '4', codigo: 'P004', nombre: 'Monitor 27"', precio: 499, stock: 2 },
-    { id: '5', codigo: 'P005', nombre: 'Audífonos BT', precio: 89.9, stock: 20 },
-    { id: '6', codigo: 'P006', nombre: 'Webcam HD', precio: 65, stock: 5 },
-    { id: '7', codigo: 'P007', nombre: 'USB Hub 7P', precio: 35, stock: 30 },
-    { id: '8', codigo: 'P008', nombre: 'SSD 1TB', precio: 160, stock: 10 },
-  ];
+  private readonly _catalogoProductos = signal<ProductoPOS[]>([]);
 
-  constructor(private snackBar: MatSnackBar) {}
+  constructor(
+    private snackBar: MatSnackBar,
+    private ventasService: VentasService,
+    private productosService: ProductosService,
+  ) {}
+
+  ngOnInit(): void {
+    this.productosService.obtenerTodos(1, 100)
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar los productos', 'Cerrar', {
+            duration: 4000,
+            panelClass: ['snack-error'],
+          });
+          return EMPTY;
+        }),
+      )
+      .subscribe((resultado) => {
+        const lista: ProductoPOS[] = resultado.datos.map((p) => ({
+          id: p.id,
+          codigo: p.codigo,
+          nombre: p.nombre,
+          precio: p.precio_venta,
+          stock: p.stock,
+        }));
+        this._catalogoProductos.set(lista);
+      });
+  }
 
   readonly productosFiltrados = computed(() => {
     const t = this.terminoBusqueda.toLowerCase();
-    if (!t) return this.catalogoProductos;
-    return this.catalogoProductos.filter(
+    if (!t) return this._catalogoProductos();
+    return this._catalogoProductos().filter(
       (p) => p.nombre.toLowerCase().includes(t) || p.codigo.toLowerCase().includes(t),
     );
   });
@@ -127,11 +149,37 @@ export class PuntoDeVentaComponent {
   }
 
   procesarVenta(): void {
-    this.snackBar.open(
-      `Venta procesada por S/ ${this.total().toFixed(2)} — Pago: ${this.tipoPagoSeleccionado()}`,
-      'Cerrar',
-      { duration: 4000, panelClass: ['snack-exito'] },
-    );
-    this.limpiarCarrito();
+    if (this.carrito().length === 0) return;
+
+    const dto = {
+      items: this.carrito().map((item) => ({
+        producto_id: item.producto.id,
+        cantidad: item.cantidad,
+        precio_unitario: item.producto.precio,
+      })),
+      tipo_pago: this.tipoPagoSeleccionado(),
+      descuento: this.descuento || undefined,
+    };
+
+    this.ventasService.registrar(dto)
+      .pipe(
+        catchError((err) => {
+          const mensaje = err?.error?.mensaje ?? 'Error al registrar la venta';
+          this.snackBar.open(mensaje, 'Cerrar', {
+            duration: 4000,
+            panelClass: ['snack-error'],
+          });
+          return EMPTY;
+        }),
+      )
+      .subscribe((respuesta) => {
+        const numeroVenta = respuesta.venta?.numero_venta ?? '';
+        this.snackBar.open(
+          `Venta registrada${numeroVenta ? ' #' + numeroVenta : ''}`,
+          'Cerrar',
+          { duration: 4000, panelClass: ['snack-exito'] },
+        );
+        this.limpiarCarrito();
+      });
   }
 }

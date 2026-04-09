@@ -23,11 +23,11 @@
       <div class="grid-form">
         <mat-form-field appearance="outline">
           <mat-label>Proveedor *</mat-label>
-          <mat-select>
+          <mat-select [(ngModel)]="proveedorSeleccionadoId">
             <mat-option value="">Seleccionar proveedor</mat-option>
-            <mat-option value="techworld">TechWorld SAC</mat-option>
-            <mat-option value="distlima">Distribuidora Lima</mat-option>
-            <mat-option value="impsur">Importaciones Sur</mat-option>
+            @for (prov of proveedores(); track prov.id) {
+              <mat-option [value]="prov.id">{{ prov.nombre }}</mat-option>
+            }
           </mat-select>
         </mat-form-field>
 
@@ -52,7 +52,7 @@
       <!-- Buscador de productos -->
       <div class="agregar-item">
         <mat-form-field appearance="outline" class="buscador-field">
-          <mat-icon matPrefix>search</mat-icon>
+          <span matPrefix class="material-icons-round filtro-icono">search</span>
           <input matInput placeholder="Buscar producto por nombre o código..." />
         </mat-form-field>
         <button mat-raised-button color="primary" (click)="agregarItem()">
@@ -161,10 +161,11 @@
     <button
       mat-raised-button color="primary"
       class="w-full btn-registrar"
-      [disabled]="items().length === 0"
+      [disabled]="items().length === 0 || cargando()"
+      (click)="registrarCompra()"
     >
       <span class="material-icons-round">save</span>
-      Registrar Compra
+      {{ cargando() ? 'Registrando...' : 'Registrar Compra' }}
     </button>
   </div>
 </div>

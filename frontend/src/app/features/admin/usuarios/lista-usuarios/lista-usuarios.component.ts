@@ -5,8 +5,12 @@ import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { catchError, EMPTY } from 'rxjs';
+import { UsuariosService } from '../../../../core/services/usuarios.service';
 
-interface Usuario {
+interface UsuarioVista {
   id: string;
   nombre: string;
   correo: string;
@@ -27,17 +31,58 @@ interface Usuario {
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
+    MatSnackBarModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './lista-usuarios.component.html',
   styleUrl: './lista-usuarios.component.scss',
 })
 export class ListaUsuariosComponent implements OnInit {
-  readonly usuarios = signal<Usuario[]>([]);
+  readonly usuarios = signal<UsuarioVista[]>([]);
   readonly tabActiva = signal<'todos' | 'usuario' | 'cliente'>('todos');
+  readonly cargando = signal(false);
 
   readonly columnasVisibles = ['usuario', 'correo', 'rol', 'tipo', 'ultimoAcceso', 'estado', 'acciones'];
 
-  usuariosFiltrados(): Usuario[] {
+  constructor(
+    private usuariosService: UsuariosService,
+    private snackBar: MatSnackBar,
+  ) {}
+
+  ngOnInit(): void {
+    this.cargarUsuarios();
+  }
+
+  cargarUsuarios(): void {
+    this.cargando.set(true);
+    this.usuariosService
+      .obtenerTodos()
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar usuarios', 'Cerrar', {
+            duration: 4000,
+            panelClass: 'snack-error',
+          });
+          this.cargando.set(false);
+          return EMPTY;
+        }),
+      )
+      .subscribe((datos) => {
+        const vista: UsuarioVista[] = datos.map((u) => ({
+          id: u.id,
+          nombre: u.nombre,
+          correo: u.correo,
+          rol: u.roles?.nombre ?? 'Sin rol',
+          tipo: u.roles?.nombre?.toLowerCase() === 'cliente' ? 'cliente' : 'usuario',
+          estado: u.activo !== false ? 'activo' : 'inactivo',
+          ultimoAcceso: u.creado_en ? new Date(u.creado_en).toLocaleDateString('es-PE') : '—',
+        }));
+        this.usuarios.set(vista);
+        this.cargando.set(false);
+      });
+  }
+
+  usuariosFiltrados(): UsuarioVista[] {
     const tab = this.tabActiva();
     if (tab === 'todos') return this.usuarios();
     return this.usuarios().filter((u) => u.tipo === tab);
@@ -47,13 +92,23 @@ export class ListaUsuariosComponent implements OnInit {
     return this.usuarios().filter((u) => u.tipo === tipo).length;
   }
 
-  ngOnInit(): void {
-    this.usuarios.set([
-      { id: '1', nombre: 'Admin Sistema', correo: 'admin@empresa.com', rol: 'Administrador', tipo: 'usuario', estado: 'activo', ultimoAcceso: 'Hoy 10:30' },
-      { id: '2', nombre: 'Vendedor 1', correo: 'vendedor1@empresa.com', rol: 'Vendedor', tipo: 'usuario', estado: 'activo', ultimoAcceso: 'Hoy 09:15' },
-      { id: '3', nombre: 'María García', correo: 'mgarcia@email.com', rol: 'Cliente', tipo: 'cliente', estado: 'activo', ultimoAcceso: '05/04/2026' },
-      { id: '4', nombre: 'Carlos Pérez', correo: 'cperez@email.com', rol: 'Cliente', tipo: 'cliente', estado: 'activo', ultimoAcceso: '04/04/2026' },
-      { id: '5', nombre: 'Almacenero', correo: 'almacen@empresa.com', rol: 'Almacén', tipo: 'usuario', estado: 'inactivo', ultimoAcceso: '01/04/2026' },
-    ]);
+  eliminar(id: string): void {
+    if (confirm('¿Estás seguro de eliminar este usuario?')) {
+      this.usuariosService
+        .eliminar(id)
+        .pipe(
+          catchError(() => {
+            this.snackBar.open('Error al eliminar el usuario', 'Cerrar', {
+              duration: 4000,
+              panelClass: 'snack-error',
+            });
+            return EMPTY;
+          }),
+        )
+        .subscribe(() => {
+          this.snackBar.open('Usuario eliminado', 'Cerrar', { duration: 3000 });
+          this.cargarUsuarios();
+        });
+    }
   }
 }

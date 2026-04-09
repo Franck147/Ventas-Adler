@@ -57,4 +57,23 @@ export class AuthService {
     await supabase.auth.signOut();
     return { mensaje: 'Sesión cerrada exitosamente' };
   }
+
+  async refrescarToken(refreshToken: string) {
+    const supabase = this.supabaseConfig.obtenerCliente();
+    const { data, error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
+
+    if (error || !data.session) {
+      throw new UnauthorizedException('Refresh token inválido o expirado');
+    }
+
+    return {
+      token: data.session.access_token,
+      tokenActualizacion: data.session.refresh_token,
+      usuario: {
+        id: data.user.id,
+        correo: data.user.email,
+        nombre: data.user.user_metadata?.nombre,
+      },
+    };
+  }
 }

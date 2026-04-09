@@ -27,23 +27,25 @@
 <div class="tarjeta filtros-tarjeta">
   <div class="filtros-fila">
     <mat-form-field appearance="outline" class="filtro-busqueda">
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput placeholder="Buscar por N°, cliente..." />
+      <span matPrefix class="material-icons-round filtro-icono">search</span>
+      <input matInput placeholder="Buscar por N°, cliente..." (input)="filtrarTexto($event)" />
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="filtro-fecha">
-      <mat-label>Desde</mat-label>
-      <input matInput type="date" />
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="filtro-fecha">
-      <mat-label>Hasta</mat-label>
-      <input matInput type="date" />
+    <mat-form-field appearance="outline" class="filtro-rango-fecha">
+      <mat-label>Rango de fechas</mat-label>
+      <mat-date-range-input [rangePicker]="rangoPicker">
+        <input matStartDate placeholder="Desde" />
+        <input matEndDate placeholder="Hasta" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="rangoPicker">
+        <span matDatepickerToggleIcon class="material-icons-round">date_range</span>
+      </mat-datepicker-toggle>
+      <mat-date-range-picker #rangoPicker></mat-date-range-picker>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="filtro-pago">
       <mat-label>Tipo de pago</mat-label>
-      <mat-select>
+      <mat-select (selectionChange)="filtrarTipoPago($event.value)">
         <mat-option value="">Todos los pagos</mat-option>
         <mat-option value="efectivo">Efectivo</mat-option>
         <mat-option value="tarjeta">Tarjeta</mat-option>
@@ -54,7 +56,7 @@
 </div>
 
 <div class="tarjeta tabla-tarjeta">
-  <table mat-table [dataSource]="ventas()">
+  <table mat-table [dataSource]="ventasFiltradas()">
 
     <ng-container matColumnDef="numero">
       <mat-header-cell *matHeaderCellDef>N° Venta</mat-header-cell>

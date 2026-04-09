@@ -11,6 +11,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { catchError, EMPTY, forkJoin } from 'rxjs';
+import { ProductosService } from '../../../../core/services/productos.service';
+import { CategoriasService, Categoria } from '../../../../core/services/categorias.service';
 
 interface Producto {
   id: string;
@@ -54,50 +57,92 @@ export class ListaProductosComponent implements OnInit {
   readonly columnas = ['codigo', 'nombre', 'categoria', 'stock', 'precioCompra', 'precioVenta', 'estado', 'acciones'];
   readonly productos = signal<Producto[]>([]);
   readonly productosFiltrados = signal<Producto[]>([]);
+  readonly categorias = signal<string[]>([]);
   readonly paginaActual = signal(1);
   readonly totalPaginas = signal([1, 2, 3]);
+  readonly cargando = signal(false);
 
-  constructor(private snackBar: MatSnackBar) {}
+  private textoBusqueda = '';
+  private categoriaFiltro = '';
+  private estadoFiltro = '';
+
+  constructor(
+    private snackBar: MatSnackBar,
+    private productosService: ProductosService,
+    private categoriasService: CategoriasService,
+  ) {}
 
   ngOnInit(): void {
-    const datos: Producto[] = Array.from({ length: 12 }, (_, i) => ({
-      id: `prod-${i + 1}`,
-      codigo: `PROD-${String(i + 1).padStart(3, '0')}`,
-      nombre: ['Laptop HP 15"', 'Mouse Inalámbrico', 'Teclado Mecánico', 'Monitor 27"',
-        'Audífonos Bluetooth', 'Webcam HD', 'USB Hub 7 puertos', 'SSD 1TB',
-        'RAM 16GB DDR4', 'Mousepad XL', 'Cable HDMI 2m', 'Cargador USB-C'][i],
-      categoria: ['Electrónica', 'Periféricos', 'Periféricos', 'Monitores',
-        'Audio', 'Periféricos', 'Accesorios', 'Almacenamiento',
-        'Componentes', 'Accesorios', 'Cables', 'Cargadores'][i],
-      stock: [15, 3, 8, 2, 20, 5, 30, 10, 7, 25, 50, 12][i],
-      stockMinimo: 5,
-      precioCompra: [650, 25, 85, 280, 45, 30, 18, 90, 55, 12, 5, 15][i],
-      precioVenta: [1200, 49.9, 150, 499, 89.9, 65, 35, 160, 99, 25, 12, 29.9][i],
-      activo: i !== 3,
-    }));
-    this.productos.set(datos);
-    this.productosFiltrados.set(datos);
+    this.cargarDatos();
+  }
+
+  private cargarDatos(): void {
+    this.cargando.set(true);
+    forkJoin({
+      productos: this.productosService.obtenerTodos(1, 100),
+      categorias: this.categoriasService.obtenerTodas(),
+    }).pipe(
+      catchError(() => {
+        this.snackBar.open('Error al cargar los productos', 'Cerrar', { duration: 4000 });
+        this.cargando.set(false);
+        return EMPTY;
+      }),
+    ).subscribe(({ productos, categorias }) => {
+      const mapped: Producto[] = productos.datos.map((p) => ({
+        id: p.id,
+        codigo: p.codigo,
+        nombre: p.nombre,
+        categoria: p.categorias?.nombre ?? '',
+        stock: p.stock,
+        stockMinimo: p.stock_minimo,
+        precioCompra: p.precio_compra,
+        precioVenta: p.precio_venta,
+        activo: p.activo,
+      }));
+      this.productos.set(mapped);
+      this.productosFiltrados.set(mapped);
+
+      const cats = categorias
+        .filter((c: Categoria) => c.activo)
+        .map((c: Categoria) => c.nombre)
+        .sort();
+      this.categorias.set(cats);
+      this.cargando.set(false);
+    });
   }
 
   exportar(): void {
     this.snackBar.open('Exportando productos...', 'Cerrar', { duration: 3000 });
   }
 
-  filtrar(event: Event): void {
-    const termino = (event.target as HTMLInputElement).value.toLowerCase();
+  private aplicarFiltros(): void {
     this.productosFiltrados.set(
-      this.productos().filter(
-        (p) =>
-          p.nombre.toLowerCase().includes(termino) ||
-          p.codigo.toLowerCase().includes(termino),
-      ),
+      this.productos().filter((p) => {
+        const coincideTexto = !this.textoBusqueda ||
+          p.nombre.toLowerCase().includes(this.textoBusqueda) ||
+          p.codigo.toLowerCase().includes(this.textoBusqueda);
+        const coincideCategoria = !this.categoriaFiltro || p.categoria === this.categoriaFiltro;
+        const coincideEstado = !this.estadoFiltro ||
+          (this.estadoFiltro === 'bajo' && p.stock <= p.stockMinimo) ||
+          (this.estadoFiltro === 'normal' && p.stock > p.stockMinimo);
+        return coincideTexto && coincideCategoria && coincideEstado;
+      }),
     );
   }
 
+  filtrar(event: Event): void {
+    this.textoBusqueda = (event.target as HTMLInputElement).value.toLowerCase();
+    this.aplicarFiltros();
+  }
+
   filtrarCategoriaSelect(cat: string): void {
-    this.productosFiltrados.set(
-      cat ? this.productos().filter((p) => p.categoria === cat) : this.productos(),
-    );
+    this.categoriaFiltro = cat;
+    this.aplicarFiltros();
+  }
+
+  filtrarEstadoSelect(estado: string): void {
+    this.estadoFiltro = estado;
+    this.aplicarFiltros();
   }
 
   cambiarPagina(pagina: number): void {
@@ -106,9 +151,15 @@ export class ListaProductosComponent implements OnInit {
 
   eliminar(id: string): void {
     if (confirm('¿Estás seguro de eliminar este producto?')) {
-      this.productos.update((lista) => lista.filter((p) => p.id !== id));
-      this.productosFiltrados.update((lista) => lista.filter((p) => p.id !== id));
-      this.snackBar.open('Producto eliminado', 'Cerrar', { duration: 3000 });
+      this.productosService.eliminar(id).pipe(
+        catchError(() => {
+          this.snackBar.open('Error al eliminar el producto', 'Cerrar', { duration: 4000 });
+          return EMPTY;
+        }),
+      ).subscribe(() => {
+        this.snackBar.open('Producto eliminado', 'Cerrar', { duration: 3000 });
+        this.cargarDatos();
+      });
     }
   }
 }

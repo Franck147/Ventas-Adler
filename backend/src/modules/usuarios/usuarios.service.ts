@@ -30,8 +30,12 @@ export class UsuariosService {
     if (authError) throw new Error(authError.message);
 
     const { data, error } = await supabase.from('perfiles').insert({
-      id: authUser.user.id, nombre: dto.nombre,
-      correo: dto.correo, rol_id: dto.rol_id,
+      id: authUser.user.id,
+      nombre: dto.nombre,
+      correo: dto.correo,
+      rol_id: dto.rol_id || null,
+      telefono: dto.telefono || null,
+      tipo: dto.tipo || 'usuario',
     }).select().single();
     if (error) throw new Error(error.message);
 

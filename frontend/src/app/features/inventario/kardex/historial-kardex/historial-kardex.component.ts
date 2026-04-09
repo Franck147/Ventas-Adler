@@ -10,6 +10,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { catchError, EMPTY } from 'rxjs';
+import { KardexService } from '../../../../core/services/kardex.service';
 
 interface MovimientoKardex {
   id: string;
@@ -46,24 +48,57 @@ interface MovimientoKardex {
 export class HistorialKardexComponent implements OnInit {
   readonly columnas = ['fecha', 'producto', 'tipo', 'cantidad', 'precioUnitario', 'total', 'referencia'];
   readonly movimientos = signal<MovimientoKardex[]>([]);
+  readonly movimientosFiltrados = signal<MovimientoKardex[]>([]);
   readonly totalEntradas = signal(0);
   readonly totalSalidas = signal(0);
   readonly totalAjustes = signal(0);
+  readonly cargando = signal(false);
 
-  constructor(private snackBar: MatSnackBar) {}
+  constructor(
+    private snackBar: MatSnackBar,
+    private kardexService: KardexService,
+  ) {}
 
   ngOnInit(): void {
-    const datos: MovimientoKardex[] = [
-      { id: '1', fecha: '06/04/2026 10:30', producto: 'Laptop HP 15"', tipo: 'entrada', cantidad: 5, precioUnitario: 650, total: 3250, referencia: '001', tipoReferencia: 'Compra' },
-      { id: '2', fecha: '06/04/2026 11:15', producto: 'Mouse Inalámbrico', tipo: 'salida', cantidad: 2, precioUnitario: 25, total: 50, referencia: '045', tipoReferencia: 'Venta' },
-      { id: '3', fecha: '05/04/2026 09:00', producto: 'Teclado Mecánico', tipo: 'entrada', cantidad: 10, precioUnitario: 85, total: 850, referencia: '002', tipoReferencia: 'Compra' },
-      { id: '4', fecha: '05/04/2026 14:20', producto: 'Monitor 27"', tipo: 'salida', cantidad: 1, precioUnitario: 280, total: 280, referencia: '046', tipoReferencia: 'Venta' },
-      { id: '5', fecha: '04/04/2026 16:45', producto: 'SSD 1TB', tipo: 'ajuste', cantidad: 3, precioUnitario: 90, total: 270, referencia: 'AJ-001', tipoReferencia: 'Ajuste' },
-    ];
-    this.movimientos.set(datos);
+    this.cargando.set(true);
+    this.kardexService.obtenerHistorial(1, 100).pipe(
+      catchError(() => {
+        this.snackBar.open('Error al cargar el historial de Kardex', 'Cerrar', { duration: 4000 });
+        this.cargando.set(false);
+        return EMPTY;
+      }),
+    ).subscribe((paginado) => {
+      const mapped: MovimientoKardex[] = paginado.datos.map((m) => ({
+        id: m.id,
+        fecha: m.creado_en ? new Date(m.creado_en).toLocaleString('es-PE') : '',
+        producto: m.productos?.nombre ?? '',
+        tipo: m.tipo_movimiento,
+        cantidad: m.cantidad,
+        precioUnitario: m.precio_unitario,
+        total: m.cantidad * m.precio_unitario,
+        referencia: m.observacion ?? '',
+        tipoReferencia: m.tipo_referencia ?? '',
+      }));
+      this.movimientos.set(mapped);
+      this.movimientosFiltrados.set(mapped);
+      this.recalcularTotales(mapped);
+      this.cargando.set(false);
+    });
+  }
+
+  private recalcularTotales(datos: MovimientoKardex[]): void {
     this.totalEntradas.set(datos.filter((m) => m.tipo === 'entrada').length);
     this.totalSalidas.set(datos.filter((m) => m.tipo === 'salida').length);
     this.totalAjustes.set(datos.filter((m) => m.tipo === 'ajuste').length);
+  }
+
+  filtrarTipo(tipo: string): void {
+    const base = this.movimientos();
+    if (!tipo) {
+      this.movimientosFiltrados.set(base);
+    } else {
+      this.movimientosFiltrados.set(base.filter((m) => m.tipo === tipo));
+    }
   }
 
   exportar(): void {

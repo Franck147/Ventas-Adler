@@ -19,21 +19,21 @@
 <div class="tarjeta filtros-contenedor">
   <div class="filtros-fila">
     <mat-form-field appearance="outline" class="buscador-field">
-      <mat-icon matPrefix>search</mat-icon>
+      <span matPrefix class="material-icons-round filtro-icono">search</span>
       <input matInput placeholder="Buscar por nombre o código..." (input)="filtrar($event)" />
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="filtro-select-field">
       <mat-select placeholder="Todas las categorías" (selectionChange)="filtrarCategoriaSelect($event.value)">
         <mat-option value="">Todas las categorías</mat-option>
-        <mat-option value="Electrónica">Electrónica</mat-option>
-        <mat-option value="Ropa">Ropa</mat-option>
-        <mat-option value="Alimentos">Alimentos</mat-option>
+        @for (cat of categorias(); track cat) {
+          <mat-option [value]="cat">{{ cat }}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-select placeholder="Todos los estados">
+    <mat-form-field appearance="outline" class="filtro-select-field">
+      <mat-select placeholder="Todos los estados" (selectionChange)="filtrarEstadoSelect($event.value)">
         <mat-option value="">Todos los estados</mat-option>
         <mat-option value="bajo">Stock bajo</mat-option>
         <mat-option value="normal">Stock normal</mat-option>
@@ -138,8 +138,8 @@
     <mat-row *matRowDef="let row; columns: columnas;"></mat-row>
 
     <!-- Estado vacío -->
-    <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell estado-vacio-cell" [attr.colspan]="columnas.length">
+    <tr class="mat-row no-data-row" *matNoDataRow>
+      <td class="mat-cell">
         <div class="estado-vacio">
           <span class="material-icons-round">inventory_2</span>
           <p>No se encontraron productos</p>

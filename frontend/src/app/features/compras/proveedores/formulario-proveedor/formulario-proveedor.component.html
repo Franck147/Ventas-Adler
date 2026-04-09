@@ -60,9 +60,10 @@
           placeholder="Condiciones de pago, plazos de entrega..."></textarea>
       </mat-form-field>
 
-      <div class="d-flex gap-1">
-        <button type="submit" mat-raised-button color="primary" [disabled]="formulario.invalid">
-          <span class="material-icons-round">save</span> Guardar Proveedor
+      <div class="d-flex gap-1 items-center">
+        <button type="submit" mat-raised-button color="primary" [disabled]="guardando">
+          <span class="material-icons-round">{{ guardando ? 'hourglass_top' : 'save' }}</span>
+          {{ guardando ? 'Guardando...' : 'Guardar Proveedor' }}
         </button>
         <a routerLink="/dashboard/compras/proveedores" mat-stroked-button>Cancelar</a>
       </div>

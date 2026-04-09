@@ -8,15 +8,23 @@
   gap: 1rem;
   align-items: center;
   flex-wrap: wrap;
-
-  mat-form-field {
-    margin-bottom: 0;
-  }
 }
 
 .buscador-field {
   flex: 1;
   min-width: 220px;
+}
+
+.filtro-select-field {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.filtro-icono {
+  font-size: 18px;
+  color: var(--texto-terciario);
+  margin-right: 4px;
+  line-height: 1;
 }
 
 .tabla-tarjeta {
@@ -87,9 +95,9 @@
   color: var(--color-peligro);
 }
 
-.estado-vacio-cell {
-  padding: 2rem;
-  text-align: center;
+/* El mat-table usa flexbox — la fila sin datos debe ocupar el 100% */
+.no-data-row td {
+  width: 100%;
 }
 
 .estado-vacio {
@@ -97,14 +105,16 @@
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
+  padding: 3rem 2rem;
+  width: 100%;
+}
 
-  .material-icons-round {
-    font-size: 48px;
-    color: var(--texto-terciario);
-  }
+.estado-vacio .material-icons-round {
+  font-size: 48px;
+  color: var(--texto-terciario);
+}
 
-  p {
-    color: var(--texto-secundario);
-    margin: 0;
-  }
+.estado-vacio p {
+  color: var(--texto-secundario);
+  margin: 0;
 }
