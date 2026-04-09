@@ -26,7 +26,7 @@
         <a [routerLink]="['editar', cat.id]" mat-icon-button matTooltip="Editar">
           <span class="material-icons-round">edit</span>
         </a>
-        <button mat-icon-button matTooltip="Eliminar" class="btn-eliminar">
+        <button mat-icon-button matTooltip="Eliminar" class="btn-eliminar" (click)="eliminar(cat.id)">
           <span class="material-icons-round">delete_outline</span>
         </button>
       </div>

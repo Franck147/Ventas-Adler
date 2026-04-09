@@ -13,7 +13,7 @@ export class ProductosService {
 
     let consulta = supabase
       .from('productos')
-      .select('*, categorias(nombre)', { count: 'exact' })
+      .select('*', { count: 'exact' })
       .eq('activo', true)
       .range(desde, desde + limite - 1)
       .order('creado_en', { ascending: false });

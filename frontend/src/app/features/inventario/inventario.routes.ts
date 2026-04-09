@@ -50,6 +50,14 @@ export const inventarioRutas: Routes = [
       ),
     title: 'Nueva Categoría',
   },
+  {
+    path: 'categorias/editar/:id',
+    loadComponent: () =>
+      import('./categorias/formulario-categoria/formulario-categoria.component').then(
+        (m) => m.FormularioCategoriaComponent,
+      ),
+    title: 'Editar Categoría',
+  },
 
   // ── Kardex ─────────────────────────────────
   {

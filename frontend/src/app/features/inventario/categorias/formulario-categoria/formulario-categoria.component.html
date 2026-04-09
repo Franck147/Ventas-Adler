@@ -1,7 +1,7 @@
 <div class="pagina-encabezado">
   <div class="pagina-encabezado__info">
-    <h1>Nueva Categoría</h1>
-    <p>Crea una nueva categoría para organizar los productos</p>
+    <h1>{{ esEdicion() ? 'Editar Categoría' : 'Nueva Categoría' }}</h1>
+    <p>{{ esEdicion() ? 'Actualiza los datos de la categoría' : 'Crea una nueva categoría para organizar los productos' }}</p>
   </div>
   <div class="pagina-encabezado__acciones">
     <a routerLink="/dashboard/inventario/categorias" mat-stroked-button>
@@ -13,32 +13,39 @@
 
 <div class="form-contenedor">
   <div class="tarjeta">
-    <form [formGroup]="formulario" (ngSubmit)="guardar()">
-
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Nombre de la categoría *</mat-label>
-        <input matInput formControlName="nombre" placeholder="Ej: Electrónica" />
-        @if (formulario.get('nombre')?.invalid && formulario.get('nombre')?.touched) {
-          <mat-error>El nombre es requerido</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Descripción</mat-label>
-        <textarea matInput formControlName="descripcion"
-                  placeholder="Describe brevemente esta categoría..."
-                  rows="4"></textarea>
-      </mat-form-field>
-
-      <div class="form-acciones">
-        <button mat-raised-button color="primary" type="submit" [disabled]="formulario.invalid">
-          <span class="material-icons-round">save</span>
-          Guardar Categoría
-        </button>
-        <a routerLink="/dashboard/inventario/categorias" mat-stroked-button>
-          Cancelar
-        </a>
+    @if (cargando()) {
+      <div class="cargando-contenedor">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Cargando categoría...</p>
       </div>
-    </form>
+    } @else {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()">
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nombre de la categoría *</mat-label>
+          <input matInput formControlName="nombre" placeholder="Ej: Electrónica" />
+          @if (formulario.get('nombre')?.invalid && formulario.get('nombre')?.touched) {
+            <mat-error>El nombre es requerido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Descripción</mat-label>
+          <textarea matInput formControlName="descripcion"
+                    placeholder="Describe brevemente esta categoría..."
+                    rows="4"></textarea>
+        </mat-form-field>
+
+        <div class="form-acciones">
+          <button mat-raised-button color="primary" type="submit" [disabled]="formulario.invalid || guardando">
+            <span class="material-icons-round">{{ guardando ? 'hourglass_empty' : 'save' }}</span>
+            {{ esEdicion() ? 'Actualizar Categoría' : 'Guardar Categoría' }}
+          </button>
+          <button mat-stroked-button type="button" (click)="cancelar()" [disabled]="guardando">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
   </div>
 </div>

@@ -72,6 +72,128 @@ $$;
 
 
 -- =============================================
+-- CREAR SEGUNDO USUARIO ADMINISTRADOR
+-- Usuario: Mederick
+-- Correo:  mederick@sisventas.com
+-- =============================================
+
+DO $$
+DECLARE
+  v_user_id UUID := uuid_generate_v4();
+BEGIN
+
+  INSERT INTO auth.users (
+    id,
+    instance_id,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    is_super_admin,
+    role,
+    aud,
+    created_at,
+    updated_at,
+    confirmation_token,
+    recovery_token,
+    email_change_token_new,
+    email_change
+  ) VALUES (
+    v_user_id,
+    '00000000-0000-0000-0000-000000000000',
+    'mederick@sisventas.com',
+    crypt('admin123', gen_salt('bf')),  -- contraseña hasheada
+    NOW(),
+    '{"provider":"email","providers":["email"]}',
+    '{"nombre":"Mederick"}',
+    FALSE,
+    'authenticated',
+    'authenticated',
+    NOW(),
+    NOW(),
+    '', '', '', ''
+  );
+
+  UPDATE public.perfiles
+  SET
+    nombre  = 'Mederick',
+    correo  = 'mederick@sisventas.com',
+    rol_id  = (SELECT id FROM public.roles WHERE nombre = 'Administrador' LIMIT 1),
+    tipo    = 'usuario',
+    activo  = TRUE
+  WHERE id = v_user_id;
+
+  RAISE NOTICE '✅ Usuario administrador Mederick creado exitosamente';
+  RAISE NOTICE '   Correo: mederick@sisventas.com';
+  RAISE NOTICE '   Rol:    Administrador';
+
+END;
+$$;
+
+
+-- =============================================
+-- CREAR USUARIO CLIENTE
+-- Usuario: Luka
+-- Correo:  luka@sisventas.com
+-- =============================================
+
+DO $$
+DECLARE
+  v_user_id UUID := uuid_generate_v4();
+BEGIN
+
+  INSERT INTO auth.users (
+    id,
+    instance_id,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    is_super_admin,
+    role,
+    aud,
+    created_at,
+    updated_at,
+    confirmation_token,
+    recovery_token,
+    email_change_token_new,
+    email_change
+  ) VALUES (
+    v_user_id,
+    '00000000-0000-0000-0000-000000000000',
+    'luka@sisventas.com',
+    crypt('admin123', gen_salt('bf')),  -- contraseña hasheada
+    NOW(),
+    '{"provider":"email","providers":["email"]}',
+    '{"nombre":"Luka"}',
+    FALSE,
+    'authenticated',
+    'authenticated',
+    NOW(),
+    NOW(),
+    '', '', '', ''
+  );
+
+  UPDATE public.perfiles
+  SET
+    nombre  = 'Luka',
+    correo  = 'luka@sisventas.com',
+    rol_id  = (SELECT id FROM public.roles WHERE nombre = 'Cliente' LIMIT 1),
+    tipo    = 'cliente',
+    activo  = TRUE
+  WHERE id = v_user_id;
+
+  RAISE NOTICE '✅ Usuario cliente Luka creado exitosamente';
+  RAISE NOTICE '   Correo: luka@sisventas.com';
+  RAISE NOTICE '   Rol:    Cliente';
+
+END;
+$$;
+
+
+-- =============================================
 -- VERIFICAR QUE TODO SE CREÓ CORRECTAMENTE
 -- =============================================
 SELECT
@@ -79,8 +201,9 @@ SELECT
   p.nombre,
   p.correo,
   r.nombre AS rol,
+  p.tipo,
   p.activo,
   p.creado_en
 FROM public.perfiles p
 LEFT JOIN public.roles r ON r.id = p.rol_id
-WHERE p.correo = 'adler@sisventas.com';
+ORDER BY p.creado_en DESC;

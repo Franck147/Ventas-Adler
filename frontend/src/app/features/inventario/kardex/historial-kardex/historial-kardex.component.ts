@@ -15,6 +15,7 @@ import { KardexService } from '../../../../core/services/kardex.service';
 
 interface MovimientoKardex {
   id: string;
+  productoId: string;
   fecha: string;
   producto: string;
   tipo: 'entrada' | 'salida' | 'ajuste';
@@ -70,6 +71,7 @@ export class HistorialKardexComponent implements OnInit {
     ).subscribe((paginado) => {
       const mapped: MovimientoKardex[] = paginado.datos.map((m) => ({
         id: m.id,
+        productoId: m.producto_id,
         fecha: m.creado_en ? new Date(m.creado_en).toLocaleString('es-PE') : '',
         producto: m.productos?.nombre ?? '',
         tipo: m.tipo_movimiento,

@@ -14,6 +14,7 @@ import { VentasModule } from './modules/ventas/ventas.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { ReportesModule } from './modules/reportes/reportes.module';
+import { PermissionRequestsModule } from './modules/permission-requests/permission-requests.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ReportesModule } from './modules/reportes/reportes.module';
     UsuariosModule,
     RolesModule,
     ReportesModule,
+    PermissionRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -14,7 +14,7 @@ export class ComprasService {
     const desde = (pagina - 1) * limite;
     const { data, error, count } = await supabase
       .from('compras')
-      .select('*, proveedores(nombre), detalles_compra(*)', { count: 'exact' })
+      .select('*, proveedores(*), detalles_compra(*)', { count: 'exact' })
       .range(desde, desde + limite - 1)
       .order('creado_en', { ascending: false });
     if (error) throw new Error(error.message);

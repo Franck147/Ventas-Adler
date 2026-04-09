@@ -291,6 +291,15 @@
   min-width: 0;
 }
 
+.dashboard-empty {
+  padding: 1rem;
+  border: 1px dashed var(--borde-color);
+  border-radius: var(--borde-radio);
+  text-align: center;
+  color: var(--texto-secundario);
+  background: var(--fondo-app);
+}
+
 /* ── Actividad reciente ── */
 .actividad-lista {
   display: flex;

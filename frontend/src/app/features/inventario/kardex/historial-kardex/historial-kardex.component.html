@@ -79,7 +79,7 @@
     <ng-container matColumnDef="producto">
       <mat-header-cell *matHeaderCellDef>Producto</mat-header-cell>
       <mat-cell *matCellDef="let row">
-        <a [routerLink]="['/dashboard/inventario/kardex/producto', row.id]"
+        <a [routerLink]="['/dashboard/inventario/kardex/producto', row.productoId]"
            class="link-producto">{{ row.producto }}</a>
       </mat-cell>
     </ng-container>

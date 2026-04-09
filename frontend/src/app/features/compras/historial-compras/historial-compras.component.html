@@ -4,6 +4,9 @@
     <p>Registro de todas las órdenes de compra e ingresos de stock</p>
   </div>
   <div class="pagina-encabezado__acciones">
+    <button mat-raised-button color="accent" matTooltip="Exportar historial" (click)="exportarCSV()">
+      <span class="material-icons-round">download</span> Exportar CSV
+    </button>
     <a routerLink="/dashboard/compras/nueva-compra" mat-raised-button color="primary">
       <span class="material-icons-round">add_shopping_cart</span> Nueva Compra
     </a>
@@ -76,10 +79,10 @@
     <ng-container matColumnDef="acciones">
       <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
       <mat-cell *matCellDef="let compra">
-        <button mat-icon-button matTooltip="Ver detalle">
+        <button mat-icon-button matTooltip="Ver detalle" (click)="verDetalle(compra.id)">
           <span class="material-icons-round">visibility</span>
         </button>
-        <button mat-icon-button matTooltip="Imprimir">
+        <button mat-icon-button matTooltip="Imprimir" (click)="imprimirCompra(compra.id)">
           <span class="material-icons-round">print</span>
         </button>
       </mat-cell>
@@ -90,4 +93,89 @@
   </table>
 
   <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+</div>
+
+<!-- Modal de Detalle de Compra -->
+<div class="modal-overlay" *ngIf="mostrarDetalle()" (click)="cerrarDetalle()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <div class="modal-encabezado">
+      <h2>Detalle de Compra</h2>
+      <button mat-icon-button (click)="cerrarDetalle()">
+        <span class="material-icons-round">close</span>
+      </button>
+    </div>
+
+    <div class="modal-cuerpo" *ngIf="compraSeleccionada() as compra">
+      <div class="seccion-datos">
+        <h3>Información de la Compra</h3>
+        <div class="fila-datos">
+          <div class="dato">
+            <span class="etiqueta">N° Compra:</span>
+            <span class="valor">{{ compra.numero_compra }}</span>
+          </div>
+          <div class="dato">
+            <span class="etiqueta">Proveedor:</span>
+            <span class="valor">{{ compra.proveedores?.nombre }}</span>
+          </div>
+          <div class="dato">
+            <span class="etiqueta">Estado:</span>
+            <span [class]="'badge ' + (compra.estado === 'completada' ? 'badge--exito' : compra.estado === 'pendiente' ? 'badge--advertencia' : 'badge--peligro')">
+              {{ compra.estado | titlecase }}
+            </span>
+          </div>
+        </div>
+        <div class="dato" *ngIf="compra.observacion">
+          <span class="etiqueta">Observación:</span>
+          <span class="valor">{{ compra.observacion }}</span>
+        </div>
+      </div>
+
+      <div class="seccion-items">
+        <h3>Productos</h3>
+        <table mat-table [dataSource]="compra.detalles_compra || []" class="tabla-items">
+          <ng-container matColumnDef="codigo">
+            <mat-header-cell *matHeaderCellDef>Código</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.productos?.codigo }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <mat-header-cell *matHeaderCellDef>Producto</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.productos?.nombre }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="cantidad">
+            <mat-header-cell *matHeaderCellDef>Cantidad</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.cantidad }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="precio">
+            <mat-header-cell *matHeaderCellDef>Precio Unit.</mat-header-cell>
+            <mat-cell *matCellDef="let item">S/ {{ item.precio_unitario | number:'1.2-2' }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="subtotal">
+            <mat-header-cell *matHeaderCellDef>Subtotal</mat-header-cell>
+            <mat-cell *matCellDef="let item">S/ {{ (item.cantidad * item.precio_unitario) | number:'1.2-2' }}</mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="['codigo', 'nombre', 'cantidad', 'precio', 'subtotal']"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: ['codigo', 'nombre', 'cantidad', 'precio', 'subtotal'];"></mat-row>
+        </table>
+      </div>
+
+      <div class="seccion-totales">
+        <div class="total-item">
+          <span>Total:</span>
+          <span class="monto">S/ {{ compra.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-pie">
+      <button mat-button (click)="cerrarDetalle()">Cerrar</button>
+      <button mat-raised-button color="primary" (click)="imprimirCompra(compraSeleccionada()!.id)" [disabled]="cargandoDetalle()">
+        <span class="material-icons-round">print</span> Imprimir
+      </button>
+    </div>
+  </div>
 </div>

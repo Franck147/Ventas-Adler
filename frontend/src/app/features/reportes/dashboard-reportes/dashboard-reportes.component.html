@@ -12,7 +12,7 @@
         <mat-option value="personalizado">Personalizado</mat-option>
       </mat-select>
     </mat-form-field>
-    <button mat-stroked-button>
+    <button mat-stroked-button (click)="exportarReporte()">
       <span class="material-icons-round">file_download</span> Exportar
     </button>
   </div>
@@ -89,20 +89,26 @@
     </div>
 
     <div class="productos-top">
-      @for (prod of productosTop(); track prod.nombre; let i = $index) {
-        <div class="prod-top-item">
-          <div class="prod-top-rank">{{ i + 1 }}</div>
-          <div class="prod-top-info">
-            <div class="prod-top-nombre">{{ prod.nombre }}</div>
-            <div class="prod-top-barra-wrap">
-              <div class="prod-top-barra" [style.width.%]="prod.porcentaje"></div>
+      @if (!productosTop().length) {
+        <div class="dashboard-empty">
+          <p>No hay productos top para mostrar</p>
+        </div>
+      } @else {
+        @for (prod of productosTop(); track prod.nombre; let i = $index) {
+          <div class="prod-top-item">
+            <div class="prod-top-rank">{{ i + 1 }}</div>
+            <div class="prod-top-info">
+              <div class="prod-top-nombre">{{ prod.nombre }}</div>
+              <div class="prod-top-barra-wrap">
+                <div class="prod-top-barra" [style.width.%]="prod.porcentaje"></div>
+              </div>
+            </div>
+            <div class="prod-top-stats">
+              <div class="fw-600" style="font-size: var(--fuente-tamano-sm)">{{ prod.unidades }} uds</div>
+              <div class="text-muted" style="font-size: var(--fuente-tamano-xs)">S/ {{ prod.total | number:'1.0-0' }}</div>
             </div>
           </div>
-          <div class="prod-top-stats">
-            <div class="fw-600" style="font-size: var(--fuente-tamano-sm)">{{ prod.unidades }} uds</div>
-            <div class="text-muted" style="font-size: var(--fuente-tamano-xs)">S/ {{ prod.total | number:'1.0-0' }}</div>
-          </div>
-        </div>
+        }
       }
     </div>
   </div>
@@ -153,16 +159,22 @@
       <span class="badge badge--advertencia">{{ stockAlertas().length }}</span>
     </div>
     <div class="alertas-lista">
-      @for (alerta of stockAlertas(); track alerta.nombre) {
-        <div class="alerta-item">
-          <div class="alerta-item__info">
-            <div class="fw-600 text-sm">{{ alerta.nombre }}</div>
-            <div class="text-muted" style="font-size: 0.75rem">Stock: {{ alerta.stock }} | Mínimo: {{ alerta.minimo }}</div>
-          </div>
-          <a [routerLink]="['/dashboard/inventario/productos']" mat-icon-button matTooltip="Reponer stock">
-            <span class="material-icons-round">add_shopping_cart</span>
-          </a>
+      @if (!stockAlertas().length) {
+        <div class="dashboard-empty">
+          <p>No hay alertas de stock en este momento</p>
         </div>
+      } @else {
+        @for (alerta of stockAlertas(); track alerta.nombre) {
+          <div class="alerta-item">
+            <div class="alerta-item__info">
+              <div class="fw-600 text-sm">{{ alerta.nombre }}</div>
+              <div class="text-muted" style="font-size: 0.75rem">Stock: {{ alerta.stock }} | Mínimo: {{ alerta.minimo }}</div>
+            </div>
+            <a [routerLink]="['/dashboard/inventario/productos']" mat-icon-button matTooltip="Reponer stock">
+              <span class="material-icons-round">add_shopping_cart</span>
+            </a>
+          </div>
+        }
       }
     </div>
   </div>

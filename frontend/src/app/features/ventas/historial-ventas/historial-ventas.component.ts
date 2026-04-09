@@ -13,9 +13,10 @@ import { MatOptionModule, MatNativeDateModule } from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogModule } from '@angular/material/dialog';
 import { catchError } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
-import { VentasService } from '../../../core/services/ventas.service';
+import { VentasService, Venta as VentaApi } from '../../../core/services/ventas.service';
 
 interface Venta {
   id: string;
@@ -49,6 +50,7 @@ interface Venta {
     MatDatepickerModule,
     MatNativeDateModule,
     MatSnackBarModule,
+    MatDialogModule,
   ],
   templateUrl: './historial-ventas.component.html',
   styleUrl: './historial-ventas.component.scss',
@@ -57,6 +59,9 @@ export class HistorialVentasComponent implements OnInit {
   private readonly _ventas = signal<Venta[]>([]);
   readonly ventasFiltradas = signal<Venta[]>([]);
   readonly columnas = ['numero', 'fecha', 'cliente', 'items', 'subtotal', 'total', 'tipoPago', 'estado', 'acciones'];
+  readonly ventaSeleccionada = signal<VentaApi | null>(null);
+  readonly mostrarDetalle = signal(false);
+  readonly cargandoDetalle = signal(false);
 
   // Estado de filtros
   private textoBusqueda = '';
@@ -134,5 +139,170 @@ export class HistorialVentasComponent implements OnInit {
   filtrarTipoPago(tipo: string): void {
     this.tipoPagoFiltro = tipo;
     this.aplicarFiltros();
+  }
+
+  verDetalle(ventaId: string): void {
+    this.cargandoDetalle.set(true);
+    this.ventasService.obtenerPorId(ventaId)
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar el detalle de la venta', 'Cerrar', {
+            duration: 4000,
+            panelClass: ['snack-error'],
+          });
+          this.cargandoDetalle.set(false);
+          return EMPTY;
+        }),
+      )
+      .subscribe((venta) => {
+        this.ventaSeleccionada.set(venta);
+        this.mostrarDetalle.set(true);
+        this.cargandoDetalle.set(false);
+      });
+  }
+
+  cerrarDetalle(): void {
+    this.mostrarDetalle.set(false);
+    this.ventaSeleccionada.set(null);
+  }
+
+  exportarCSV(): void {
+    const datos = this._ventas();
+    if (datos.length === 0) {
+      this.snackBar.open('No hay datos para exportar', 'Cerrar', { duration: 4000 });
+      return;
+    }
+
+    const BOM = '\uFEFF';
+    const cabecera = ['N° Venta', 'Fecha', 'Cliente', 'Ítems', 'Subtotal', 'Total', 'Tipo Pago', 'Estado'];
+    const filas = datos.map((v) => [
+      v.numero,
+      v.fecha.replace(/\s/g, ' '),
+      v.cliente,
+      v.items,
+      'S/ ' + Number(v.subtotal).toFixed(2),
+      'S/ ' + Number(v.total).toFixed(2),
+      v.tipoPago,
+      v.estado,
+    ]);
+
+    const csv = BOM + [cabecera, ...filas]
+      .map((fila) =>
+        fila
+          .map((valor) => `"${String(valor).replace(/"/g, '""')}"`)
+          .join(','),
+      )
+      .join('\r\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = `historial-ventas-${new Date().toISOString().split('T')[0]}.csv`;
+    enlace.click();
+    this.snackBar.open('Historial exportado correctamente', 'Cerrar', { duration: 4000 });
+  }
+
+  imprimirVenta(ventaId: string): void {
+    this.cargandoDetalle.set(true);
+    this.ventasService.obtenerPorId(ventaId)
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cargar la venta para imprimir', 'Cerrar', {
+            duration: 4000,
+            panelClass: ['snack-error'],
+          });
+          this.cargandoDetalle.set(false);
+          return EMPTY;
+        }),
+      )
+      .subscribe((venta) => {
+        this.cargandoDetalle.set(false);
+        
+        const contenidoImpresion = this.generarContenidoImpresion(venta);
+        const ventana = window.open('', '', 'width=900,height=600');
+        if (ventana) {
+          ventana.document.write(contenidoImpresion);
+          ventana.document.close();
+          ventana.print();
+        }
+      });
+  }
+
+  private generarContenidoImpresion(venta: VentaApi): string {
+    const fecha = venta.creado_en 
+      ? new Date(venta.creado_en).toLocaleDateString('es-PE')
+      : '';
+    
+    const detalles = venta.detalles_venta?.map((d) => `
+      <tr>
+        <td>${d.productos?.codigo ?? '-'}</td>
+        <td>${d.productos?.nombre ?? '-'}</td>
+        <td align="center">${d.cantidad}</td>
+        <td align="right">S/ ${Number(d.precio_unitario).toFixed(2)}</td>
+        <td align="right">S/ ${(d.cantidad * Number(d.precio_unitario)).toFixed(2)}</td>
+      </tr>
+    `).join('') ?? '';
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Comprobante ${venta.numero_venta}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 20px; }
+          .encabezado { text-align: center; margin-bottom: 30px; }
+          .encabezado h1 { margin: 5px 0; }
+          .datos-venta { margin-bottom: 20px; }
+          .datos-venta p { margin: 5px 0; }
+          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+          th { background-color: #f0f0f0; padding: 10px; text-align: left; border-bottom: 2px solid #333; }
+          td { padding: 8px; border-bottom: 1px solid #ddd; }
+          .totales { text-align: right; margin-top: 20px; }
+          .totales p { margin: 5px 0; font-weight: bold; }
+          .pie { text-align: center; margin-top: 40px; color: #666; font-size: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="encabezado">
+          <h1>COMPROBANTE DE VENTA</h1>
+          <p>SisVentas</p>
+        </div>
+
+        <div class="datos-venta">
+          <p><strong>N° Venta:</strong> ${venta.numero_venta ?? '-'}</p>
+          <p><strong>Fecha:</strong> ${fecha}</p>
+          <p><strong>Cliente:</strong> ${venta.usuarios?.nombre ?? 'Consumidor Final'}</p>
+          <p><strong>Tipo Pago:</strong> ${venta.tipo_pago}</p>
+          <p><strong>Estado:</strong> ${venta.estado}</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio Unit.</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${detalles}
+          </tbody>
+        </table>
+
+        <div class="totales">
+          <p>Subtotal: S/ ${Number(venta.subtotal).toFixed(2)}</p>
+          <p>IGV (18%): S/ ${Number(venta.subtotal * 0.18).toFixed(2)}</p>
+          <p>Descuento: - S/ ${Number(venta.descuento).toFixed(2)}</p>
+          <p>Total: S/ ${Number(venta.total).toFixed(2)}</p>
+        </div>
+
+        <div class="pie">
+          <p>Documento generado por SisVentas - ${new Date().toLocaleString('es-PE')}</p>
+        </div>
+      </body>
+      </html>
+    `;
   }
 }

@@ -11,3 +11,18 @@
 .w-full {
   width: 100%;
 }
+
+.cargando-contenedor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  min-height: 300px;
+
+  p {
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+  }
+}

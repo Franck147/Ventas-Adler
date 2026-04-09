@@ -8,25 +8,30 @@ export class ReportesService {
   async obtenerGeneral(desde?: string, hasta?: string) {
     const supabase = this.supabaseConfig.obtenerClienteAdmin();
 
-    // Consultas paralelas para el dashboard
-    const [ventas, compras, productos, stockBajo] = await Promise.all([
+    const [ventas, compras, productosActivos] = await Promise.all([
       supabase.from('ventas').select('total').eq('estado', 'completada'),
       supabase.from('compras').select('total').eq('estado', 'completada'),
-      supabase.from('productos').select('id', { count: 'exact' }).eq('activo', true),
-      supabase.from('productos').select('id', { count: 'exact' })
-        .filter('stock', 'lt', supabase.rpc('get_stock_minimo')),
+      supabase.from('productos').select('id, stock, stock_minimo', { count: 'exact' }).eq('activo', true),
     ]);
 
-    const totalVentas = ventas.data?.reduce((acc, v) => acc + v.total, 0) || 0;
-    const totalCompras = compras.data?.reduce((acc, c) => acc + c.total, 0) || 0;
+    if (ventas.error || compras.error || productosActivos.error) {
+      throw new Error(ventas.error?.message || compras.error?.message || productosActivos.error?.message || 'Error al obtener métricas');
+    }
+
+    const totalVentas = ventas.data?.reduce((acc, v) => acc + Number(v.total ?? 0), 0) || 0;
+    const totalCompras = compras.data?.reduce((acc, c) => acc + Number(c.total ?? 0), 0) || 0;
+    const totalProductos = productosActivos.count || 0;
+    const productosStockBajo = productosActivos.data?.filter((producto) =>
+      Number(producto.stock ?? 0) <= Number(producto.stock_minimo ?? 0),
+    ).length || 0;
 
     return {
       totalVentas,
       totalCompras,
       gananciaEstimada: totalVentas - totalCompras,
       cantidadVentas: ventas.data?.length || 0,
-      totalProductos: productos.count || 0,
-      productosStockBajo: stockBajo.count || 0,
+      totalProductos,
+      productosStockBajo,
     };
   }
 
@@ -41,10 +46,36 @@ export class ReportesService {
     const supabase = this.supabaseConfig.obtenerClienteAdmin();
     const { data, error } = await supabase
       .from('detalles_venta')
-      .select('producto_id, productos(nombre), cantidad.sum()')
-      .limit(10);
+      .select('producto_id, productos(nombre), cantidad');
+
     if (error) throw new Error(error.message);
-    return data;
+
+    const acumulado: Record<string, { producto_id: string; productos: { nombre: string }; cantidad: number }> = {};
+    (data || []).forEach((fila) => {
+      const id = fila.producto_id;
+      const cantidad = Number(fila.cantidad ?? 0);
+      const nombreProducto = Array.isArray(fila.productos)
+        ? fila.productos[0]?.nombre
+        : undefined;
+
+      if (!id) {
+        return;
+      }
+
+      if (!acumulado[id]) {
+        acumulado[id] = {
+          producto_id: id,
+          productos: { nombre: nombreProducto ?? '' },
+          cantidad,
+        };
+      } else {
+        acumulado[id].cantidad += cantidad;
+      }
+    });
+
+    return Object.values(acumulado)
+      .sort((a, b) => b.cantidad - a.cantidad)
+      .slice(0, 10);
   }
 
   async stockBajo() {
@@ -52,9 +83,12 @@ export class ReportesService {
     const { data, error } = await supabase
       .from('productos')
       .select('id, nombre, codigo, stock, stock_minimo')
-      .filter('stock', 'lte', 'stock_minimo')
       .eq('activo', true);
+
     if (error) throw new Error(error.message);
-    return data;
+
+    return (data || []).filter((producto) =>
+      Number(producto.stock ?? 0) <= Number(producto.stock_minimo ?? 0),
+    );
   }
 }

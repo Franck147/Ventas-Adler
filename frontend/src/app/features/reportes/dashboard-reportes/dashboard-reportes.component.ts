@@ -162,4 +162,59 @@ export class DashboardReportesComponent implements OnInit {
       this.cargando.set(false);
     });
   }
+
+  private csvEscapar(valor: string | number | null | undefined): string {
+    if (valor == null) {
+      return '';
+    }
+    const texto = String(valor).replace(/"/g, '""');
+    return `"${texto}"`;
+  }
+
+  exportarReporte(): void {
+    const kpis = this.kpis();
+    const fecha = new Date().toLocaleDateString('es-PE');
+    const bom = '\uFEFF';
+    
+    let contenidoCSV = bom;
+    contenidoCSV += 'sep=,\r\n';
+    contenidoCSV += 'REPORTE DEL DASHBOARD - SisVentas\r\n';
+    contenidoCSV += `Fecha: ${fecha}\r\n`;
+    contenidoCSV += `Período: ${this.periodoSeleccionado}\r\n\r\n`;
+    
+    // Agregar KPIs
+    contenidoCSV += 'INDICADORES PRINCIPALES\r\n';
+    contenidoCSV += 'Métrica,Valor\r\n';
+    kpis.forEach((kpi) => {
+      contenidoCSV += `${this.csvEscapar(kpi.titulo)},${this.csvEscapar(kpi.valor)}\r\n`;
+    });
+    
+    // Agregar productos top
+    contenidoCSV += '\r\nPRODUCTOS MÁS VENDIDOS\r\n';
+    contenidoCSV += 'Ranking,Producto,Unidades,Porcentaje\r\n';
+    this.productosTop().forEach((prod, idx) => {
+      contenidoCSV += `${this.csvEscapar(idx + 1)},${this.csvEscapar(prod.nombre)},${this.csvEscapar(prod.unidades)},${this.csvEscapar(prod.porcentaje + '%')}\r\n`;
+    });
+    
+    // Agregar alertas de stock
+    contenidoCSV += '\r\nALERTAS DE STOCK BAJO\r\n';
+    contenidoCSV += 'Producto,Stock Actual,Stock Mínimo\r\n';
+    this.stockAlertas().forEach((alerta) => {
+      contenidoCSV += `${this.csvEscapar(alerta.nombre)},${this.csvEscapar(alerta.stock)},${this.csvEscapar(alerta.minimo)}\r\n`;
+    });
+    
+    const blob = new Blob([contenidoCSV], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `reporte-dashboard-${fecha.replace(/\//g, '-')}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    this.snackBar.open('Reporte exportado correctamente', 'Cerrar', { duration: 3000 });
+  }
 }

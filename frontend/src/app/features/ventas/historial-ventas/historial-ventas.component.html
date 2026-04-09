@@ -4,8 +4,8 @@
     <p>Registro de todos los comprobantes emitidos</p>
   </div>
   <div class="pagina-encabezado__acciones">
-    <button mat-stroked-button>
-      <span class="material-icons-round">file_download</span> Exportar
+    <button mat-raised-button color="accent" matTooltip="Exportar historial" (click)="exportarCSV()">
+      <span class="material-icons-round">download</span> Exportar CSV
     </button>
     <a routerLink="/dashboard/ventas/punto-de-venta" mat-raised-button color="primary">
       <span class="material-icons-round">point_of_sale</span> Nueva Venta
@@ -123,10 +123,10 @@
       <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
       <mat-cell *matCellDef="let venta">
         <div class="d-flex gap-1">
-          <button mat-icon-button matTooltip="Ver detalle">
+          <button mat-icon-button matTooltip="Ver detalle" (click)="verDetalle(venta.id)">
             <span class="material-icons-round">visibility</span>
           </button>
-          <button mat-icon-button matTooltip="Imprimir comprobante">
+          <button mat-icon-button matTooltip="Imprimir comprobante" (click)="imprimirVenta(venta.id)">
             <span class="material-icons-round">print</span>
           </button>
         </div>
@@ -138,4 +138,101 @@
   </table>
 
   <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+</div>
+
+<!-- Modal de Detalle de Venta -->
+<div class="modal-overlay" *ngIf="mostrarDetalle()" (click)="cerrarDetalle()">
+  <div class="modal-contenido" (click)="$event.stopPropagation()">
+    <div class="modal-encabezado">
+      <h2>Detalle de Venta</h2>
+      <button mat-icon-button (click)="cerrarDetalle()">
+        <span class="material-icons-round">close</span>
+      </button>
+    </div>
+
+    <div class="modal-cuerpo" *ngIf="ventaSeleccionada() as venta">
+      <div class="seccion-datos">
+        <h3>Información de la Venta</h3>
+        <div class="fila-datos">
+          <div class="dato">
+            <span class="etiqueta">N° Venta:</span>
+            <span class="valor">{{ venta.numero_venta }}</span>
+          </div>
+          <div class="dato">
+            <span class="etiqueta">Cliente:</span>
+            <span class="valor">{{ venta.usuarios?.nombre ?? 'Consumidor Final' }}</span>
+          </div>
+          <div class="dato">
+            <span class="etiqueta">Estado:</span>
+            <span [class]="'badge ' + (venta.estado === 'completada' ? 'badge--exito' : 'badge--peligro')">
+              {{ venta.estado | titlecase }}
+            </span>
+          </div>
+        </div>
+        <div class="dato">
+          <span class="etiqueta">Tipo Pago:</span>
+          <span class="valor">{{ venta.tipo_pago | titlecase }}</span>
+        </div>
+      </div>
+
+      <div class="seccion-items">
+        <h3>Productos</h3>
+        <table mat-table [dataSource]="venta.detalles_venta || []" class="tabla-items">
+          <ng-container matColumnDef="codigo">
+            <mat-header-cell *matHeaderCellDef>Código</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.productos?.codigo }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="nombre">
+            <mat-header-cell *matHeaderCellDef>Producto</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.productos?.nombre }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="cantidad">
+            <mat-header-cell *matHeaderCellDef>Cantidad</mat-header-cell>
+            <mat-cell *matCellDef="let item">{{ item.cantidad }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="precio">
+            <mat-header-cell *matHeaderCellDef>Precio Unit.</mat-header-cell>
+            <mat-cell *matCellDef="let item">S/ {{ item.precio_unitario | number:'1.2-2' }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="subtotal">
+            <mat-header-cell *matHeaderCellDef>Subtotal</mat-header-cell>
+            <mat-cell *matCellDef="let item">S/ {{ (item.cantidad * item.precio_unitario) | number:'1.2-2' }}</mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="['codigo', 'nombre', 'cantidad', 'precio', 'subtotal']"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: ['codigo', 'nombre', 'cantidad', 'precio', 'subtotal'];"></mat-row>
+        </table>
+      </div>
+
+      <div class="seccion-totales">
+        <div class="total-item">
+          <span>Subtotal:</span>
+          <span class="monto">S/ {{ venta.subtotal | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-item">
+          <span>IGV (18%):</span>
+          <span class="monto">S/ {{ (venta.subtotal * 0.18) | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-item">
+          <span>Descuento:</span>
+          <span class="monto">- S/ {{ venta.descuento | number:'1.2-2' }}</span>
+        </div>
+        <div class="total-item total-item--principal">
+          <span>Total:</span>
+          <span class="monto">S/ {{ venta.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-pie">
+      <button mat-button (click)="cerrarDetalle()">Cerrar</button>
+      <button mat-raised-button color="primary" (click)="imprimirVenta(ventaSeleccionada()!.id)" [disabled]="cargandoDetalle()">
+        <span class="material-icons-round">print</span> Imprimir
+      </button>
+    </div>
+  </div>
 </div>

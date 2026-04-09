@@ -59,7 +59,11 @@ export class MovimientosProductoComponent implements OnInit {
       }),
     ).subscribe((datos) => {
       if (datos.length > 0) {
-        this.nombreProducto.set(datos[0].productos?.nombre ?? '');
+        const productoRelacionado = datos[0].productos;
+        const nombreProducto = Array.isArray(productoRelacionado)
+          ? productoRelacionado[0]?.nombre
+          : productoRelacionado?.nombre;
+        this.nombreProducto.set(nombreProducto ?? '');
       }
 
       const mapped = datos.map((m) => ({

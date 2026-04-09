@@ -15,7 +15,7 @@ export class VentasService {
 
     let consulta = supabase
       .from('ventas')
-      .select('*, usuarios(nombre), detalles_venta(*)', { count: 'exact' })
+      .select('*, detalles_venta(*)', { count: 'exact' })
       .range(desdeIndex, desdeIndex + limite - 1)
       .order('creado_en', { ascending: false });
 
