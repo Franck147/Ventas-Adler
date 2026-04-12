@@ -1,138 +1,138 @@
+// ── Tokens ────────────────────────────────────────────────
+$neon-pink:   #e040fb;
+$neon-cyan:   #00e5ff;
+$glass-bg:    rgba(10, 8, 25, 0.72);
+$glass-border: rgba(224, 64, 251, 0.2);
+$text-main:   #f0eaff;
+$text-muted:  rgba(255,255,255,0.5);
+
+// ── Layout ────────────────────────────────────────────────
 .login-wrapper {
   display: flex;
   height: 100vh;
   overflow: hidden;
+  background: url('/img/login_img1.jpg') center/cover no-repeat;
 }
 
+// ── Panel izquierdo — completamente transparente ──────────
 .login-ilustracion {
   flex: 1;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
+  // sin background, sin blur → imagen 100% visible
+  @media (max-width: 768px) { display: none; }
 }
 
-@media (max-width: 768px) {
-  .login-ilustracion {
-    display: none;
-  }
-}
-
-.login-ilustracion__contenido {
-  text-align: center;
-  color: white;
-  max-width: 360px;
-}
-
-.login-ilustracion__contenido h2 {
-  font-size: 2rem;
-  font-weight: 700;
-  margin: 1.5rem 0 1rem;
-}
-
-.login-ilustracion__contenido p {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1.05rem;
-  line-height: 1.7;
-}
-
-.login-logo {
-  width: 80px;
-  height: 80px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.login-logo .material-icons-round {
-  font-size: 40px;
-  color: #a5b4fc;
-}
-
+// ── Panel derecho — solo el panel tiene oscuridad ─────────
 .login-formulario {
-  width: 480px;
+  width: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: var(--fondo-app);
+  // oscurece ÚNICAMENTE la columna del form, no la imagen
+  background: rgba(6, 4, 18, 0.55);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-left: 1px solid $glass-border;
+
+  @media (max-width: 768px) { width: 100%; }
 }
 
-@media (max-width: 768px) {
-  .login-formulario {
-    width: 100%;
-  }
-}
-
+// ── Card ──────────────────────────────────────────────────
 .login-formulario__caja {
   width: 100%;
-  max-width: 380px;
-  background: white;
-  border-radius: var(--borde-radio-lg);
+  max-width: 400px;
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: 24px;
   padding: 2.5rem;
-  box-shadow: var(--sombra-xl);
-  border: 1px solid var(--borde-color);
+  box-shadow:
+    0 0 0 1px rgba(0,229,255,0.06),
+    0 24px 60px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.06);
 }
 
+// ── Header ────────────────────────────────────────────────
 .login-formulario__encabezado {
   margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: $text-main;
+    margin: 0 0 .4rem;
+    letter-spacing: -.5px;
+  }
+
+  p { color: $text-muted; font-size: .9rem; margin: 0; }
 }
 
-.login-formulario__encabezado h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--texto-primario);
-  margin-bottom: 0.375rem;
-}
-
-.login-formulario__encabezado p {
-  color: var(--texto-secundario);
-  font-size: var(--fuente-tamano-sm);
-}
-
+// ── Fields ────────────────────────────────────────────────
 .w-full {
   width: 100%;
+  margin-bottom: 4px;
+
+  --mdc-outlined-text-field-outline-color:           rgba(224,64,251,0.25);
+  --mdc-outlined-text-field-hover-outline-color:     rgba(0,229,255,0.55);
+  --mdc-outlined-text-field-focus-outline-color:     #{$neon-cyan};
+  --mdc-outlined-text-field-label-text-color:        #{$text-muted};
+  --mdc-outlined-text-field-focus-label-text-color:  #{$neon-cyan};
+  --mdc-outlined-text-field-input-text-color:        #{$text-main};
+  --mdc-outlined-text-field-container-shape:         14px;
+  --mat-form-field-container-text-size:              0.95rem;
+  --mdc-outlined-text-field-caret-color:             #{$neon-cyan};
 }
 
+// ── Error banner ──────────────────────────────────────────
 .alerta-error {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-peligro-bg);
-  color: var(--color-peligro);
-  border-radius: var(--borde-radio);
-  font-size: var(--fuente-tamano-sm);
+  gap: .5rem;
+  padding: .7rem 1rem;
+  background: rgba(255,40,80,0.12);
+  border: 1px solid rgba(255,80,100,0.3);
+  border-radius: 12px;
+  color: #ff8fa3;
+  font-size: .875rem;
   margin-bottom: 1.25rem;
+
+  .material-icons-round { font-size: 18px; }
 }
 
-.alerta-error .material-icons-round {
-  font-size: 18px;
-}
-
+// ── Submit ────────────────────────────────────────────────
 .btn-submit {
   width: 100%;
-  height: 48px;
-  font-size: 1rem;
-  font-weight: 600;
+  height: 52px;
+  border-radius: 14px !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  // gradiente que recoge los neones de la imagen
+  background: linear-gradient(135deg, $neon-pink, #7b2ff7, $neon-cyan) !important;
+  background-size: 200% !important;
+  color: #fff !important;
+  box-shadow: 0 8px 28px rgba(224,64,251,0.4) !important;
+  transition: background-position .4s, transform .15s, box-shadow .15s !important;
+
+  &:hover:not([disabled]) {
+    background-position: right center !important;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(0,229,255,0.4) !important;
+  }
+
+  &[disabled] {
+    background: rgba(255,255,255,0.08) !important;
+    color: rgba(255,255,255,0.3) !important;
+    box-shadow: none !important;
+  }
 }
 
+// ── Spinner ───────────────────────────────────────────────
 .spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: $neon-cyan;
   border-radius: 50%;
-  animation: girar 0.7s linear infinite;
-  display: inline-block;
+  animation: girar .7s linear infinite;
+  display: inline-block; vertical-align: middle;
 }
 
-@keyframes girar {
-  to { transform: rotate(360deg); }
-}
+@keyframes girar { to { transform: rotate(360deg); } }
