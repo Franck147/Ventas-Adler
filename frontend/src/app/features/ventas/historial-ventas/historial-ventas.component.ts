@@ -100,7 +100,7 @@ export class HistorialVentasComponent implements OnInit {
       .subscribe((resultado) => {
         const datos: Venta[] = resultado.datos.map((v) => ({
           id: v.id,
-          numero: v.numero_venta ?? '',
+          numero: v.numero ?? v.numero_venta ?? '',
           fecha: v.creado_en
             ? new Date(v.creado_en).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
               ' ' +
@@ -247,7 +247,7 @@ export class HistorialVentasComponent implements OnInit {
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Comprobante ${venta.numero_venta}</title>
+        <title>Comprobante ${venta.numero ?? venta.numero_venta}</title>
         <style>
           body { font-family: Arial, sans-serif; margin: 20px; }
           .encabezado { text-align: center; margin-bottom: 30px; }
@@ -269,7 +269,7 @@ export class HistorialVentasComponent implements OnInit {
         </div>
 
         <div class="datos-venta">
-          <p><strong>N° Venta:</strong> ${venta.numero_venta ?? '-'}</p>
+          <p><strong>N° Venta:</strong> ${venta.numero ?? venta.numero_venta ?? '-'}</p>
           <p><strong>Fecha:</strong> ${fecha}</p>
           <p><strong>Cliente:</strong> ${venta.usuarios?.nombre ?? 'Consumidor Final'}</p>
           <p><strong>Tipo Pago:</strong> ${venta.tipo_pago}</p>

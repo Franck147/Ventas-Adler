@@ -1,0 +1,36 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>Crear Nuevo Rol</h1>
+    <p>Define un nuevo rol con sus permisos básicos</p>
+  </div>
+
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="form-content">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre del Rol</mat-label>
+      <input matInput formControlName="nombre" placeholder="Ej: Vendedor, Almacenero">
+      <mat-error *ngIf="formulario.get('nombre')?.hasError('required')">
+        El nombre es requerido
+      </mat-error>
+      <mat-error *ngIf="formulario.get('nombre')?.hasError('minlength')">
+        Mínimo 3 caracteres
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput formControlName="descripcion" rows="3"
+                placeholder="Describe las funciones de este rol"></textarea>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-stroked-button type="button" (click)="cancelar()">
+        Cancelar
+      </button>
+      <button mat-raised-button color="primary" type="submit"
+              [disabled]="guardando() || formulario.invalid">
+        <span *ngIf="guardando()">Guardando...</span>
+        <span *ngIf="!guardando()">Crear Rol</span>
+      </button>
+    </div>
+  </form>
+</div>

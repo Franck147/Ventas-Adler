@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { RolesService } from './roles.service';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -11,11 +11,11 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Listar todos los roles del sistema' })
+  @ApiOperation({ summary: 'Listar todos los roles' })
   obtenerTodos() { return this.rolesService.obtenerTodos(); }
 
   @Get(':id/permisos')
-  @ApiOperation({ summary: 'Obtener permisos de un rol específico' })
+  @ApiOperation({ summary: 'Obtener permisos de un rol' })
   obtenerPermisos(@Param('id') id: string) { return this.rolesService.obtenerPermisos(id); }
 
   @Post()
@@ -26,5 +26,12 @@ export class RolesController {
   @ApiOperation({ summary: 'Actualizar permisos de un rol' })
   actualizarPermisos(@Param('id') id: string, @Body() dto: any) {
     return this.rolesService.actualizarPermisos(id, dto);
+  }
+
+  // === NUEVO ENDPOINT DELETE ===
+  @Delete(':id')
+  @ApiOperation({ summary: 'Eliminar un rol' })
+  eliminar(@Param('id') id: string) {
+    return this.rolesService.eliminar(id);
   }
 }

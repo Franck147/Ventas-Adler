@@ -73,7 +73,7 @@ export class ListaUsuariosComponent implements OnInit {
           nombre: u.nombre,
           correo: u.correo,
           rol: u.roles?.nombre ?? 'Sin rol',
-          tipo: u.roles?.nombre?.toLowerCase() === 'cliente' ? 'cliente' : 'usuario',
+          tipo: (u as any).tipo === 'cliente' ? 'cliente' : 'usuario',
           estado: u.activo !== false ? 'activo' : 'inactivo',
           ultimoAcceso: u.creado_en ? new Date(u.creado_en).toLocaleDateString('es-PE') : '—',
         }));
@@ -110,5 +110,28 @@ export class ListaUsuariosComponent implements OnInit {
           this.cargarUsuarios();
         });
     }
+  }
+
+  toggleActivo(usuario: UsuarioVista): void {
+    const nuevoEstado = usuario.estado === 'activo' ? false : true;
+    this.usuariosService
+      .actualizar(usuario.id, { activo: nuevoEstado })
+      .pipe(
+        catchError(() => {
+          this.snackBar.open('Error al cambiar el estado del usuario', 'Cerrar', {
+            duration: 4000,
+            panelClass: 'snack-error',
+          });
+          return EMPTY;
+        }),
+      )
+      .subscribe(() => {
+        this.snackBar.open(
+          `Usuario ${nuevoEstado ? 'activado' : 'desactivado'}`,
+          'Cerrar',
+          { duration: 3000 }
+        );
+        this.cargarUsuarios();
+      });
   }
 }

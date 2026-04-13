@@ -8,6 +8,7 @@ export interface Usuario {
   correo: string;
   rol_id?: string;
   roles?: { nombre: string };
+  tipo?: string;
   activo?: boolean;
   creado_en?: string;
 }

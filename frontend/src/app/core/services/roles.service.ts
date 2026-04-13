@@ -7,6 +7,10 @@ export interface Rol {
   nombre: string;
   descripcion?: string;
   permisos_roles?: { permiso: string }[];
+  // Campos adicionales para las tarjetas de la lista
+  totalUsuarios?: number;
+  esProtegido?: boolean;
+  permisos?: string[]; // Para el manejo simplificado en el frontend
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,5 +31,10 @@ export class RolesService {
 
   actualizarPermisos(rolId: string, permisos: string[]): Observable<{ mensaje: string }> {
     return this.api.put(`roles/${rolId}/permisos`, { permisos });
+  }
+
+  // === MÉTODO AGREGADO PARA ELIMINAR ===
+  eliminar(rolId: string): Observable<{ mensaje: string }> {
+    return this.api.delete<{ mensaje: string }>(`roles/${rolId}`);
   }
 }

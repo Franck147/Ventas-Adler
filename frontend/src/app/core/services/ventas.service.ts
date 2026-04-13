@@ -12,6 +12,7 @@ export interface DetalleVenta {
 
 export interface Venta {
   id: string;
+  numero?: string;
   numero_venta?: string;
   cliente_id?: string;
   usuarios?: { nombre: string };

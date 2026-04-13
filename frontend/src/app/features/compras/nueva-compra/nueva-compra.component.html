@@ -12,10 +12,8 @@
 
 <div class="nueva-compra-layout">
 
-  <!-- Panel principal -->
   <div class="panel-principal">
 
-    <!-- Datos generales -->
     <div class="tarjeta">
       <div class="tarjeta__encabezado">
         <h3 class="tarjeta__titulo">Datos de la Compra</h3>
@@ -23,7 +21,7 @@
       <div class="grid-form">
         <mat-form-field appearance="outline">
           <mat-label>Proveedor *</mat-label>
-          <mat-select [(ngModel)]="proveedorSeleccionadoId">
+          <mat-select [(ngModel)]="proveedorSeleccionadoId" name="proveedor">
             <mat-option value="">Seleccionar proveedor</mat-option>
             @for (prov of proveedores(); track prov.id) {
               <mat-option [value]="prov.id">{{ prov.nombre }}</mat-option>
@@ -33,7 +31,7 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Fecha de compra</mat-label>
-          <input matInput type="date" [value]="hoy" />
+          <input matInput type="date" [value]="hoy" readonly />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
@@ -43,24 +41,32 @@
       </div>
     </div>
 
-    <!-- Agregar productos -->
     <div class="tarjeta">
       <div class="tarjeta__encabezado">
         <h3 class="tarjeta__titulo">Productos a Ingresar</h3>
       </div>
 
-      <!-- Buscador de productos -->
       <div class="agregar-item">
         <mat-form-field appearance="outline" class="buscador-field">
           <span matPrefix class="material-icons-round filtro-icono">search</span>
-          <input matInput placeholder="Buscar producto por nombre o código..." />
+          <input 
+            matInput 
+            placeholder="Buscar por nombre o código..." 
+            [(ngModel)]="terminoBusquedaProducto"
+            (keyup.enter)="agregarItem()"
+            name="terminoBusqueda"
+          />
+          @if (terminoBusquedaProducto && productosFiltrados().length > 0) {
+            <mat-hint>Resultado: {{ productosFiltrados()[0].nombre }}</mat-hint>
+          } @else if (terminoBusquedaProducto) {
+            <mat-hint>No encontrado</mat-hint>
+          }
         </mat-form-field>
-        <button mat-raised-button color="primary" (click)="agregarItem()">
+        <button mat-raised-button color="primary" (click)="agregarItem()" [disabled]="!terminoBusquedaProducto">
           <span class="material-icons-round">add</span> Agregar
         </button>
       </div>
 
-      <!-- Lista de ítems -->
       @if (items().length > 0) {
         <div class="tabla-contenedor tabla-items">
           <table mat-table [dataSource]="items()">
@@ -131,7 +137,6 @@
     </div>
   </div>
 
-  <!-- Panel lateral: resumen -->
   <div class="tarjeta resumen-compra">
     <div class="tarjeta__encabezado">
       <h3 class="tarjeta__titulo">Resumen</h3>
@@ -155,7 +160,7 @@
 
     <mat-form-field appearance="outline" class="campo-observaciones">
       <mat-label>Observaciones</mat-label>
-      <textarea matInput rows="3" placeholder="Condiciones, notas..."></textarea>
+      <textarea matInput rows="3" [(ngModel)]="observacion" name="observaciones" placeholder="Condiciones, notas..."></textarea>
     </mat-form-field>
 
     <button

@@ -1,7 +1,7 @@
 <div class="pagina-encabezado">
   <div class="pagina-encabezado__info">
-    <h1>Nuevo Usuario</h1>
-    <p>Registra un nuevo usuario o cliente en el sistema</p>
+    <h1>{{ esEdicion ? 'Editar Usuario' : 'Nuevo Usuario' }}</h1>
+    <p>{{ esEdicion ? 'Modifica la información del usuario' : 'Registra un nuevo usuario o cliente en el sistema' }}</p>
   </div>
   <div class="pagina-encabezado__acciones">
     <a routerLink="/dashboard/admin/usuarios" mat-stroked-button>
@@ -31,7 +31,7 @@
           <mat-error *ngIf="formulario.get('correo')?.hasError('email')">Ingresa un correo válido</mat-error>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" *ngIf="!esEdicion">
           <mat-label>Contraseña *</mat-label>
           <input matInput type="password" formControlName="contrasena" placeholder="Mínimo 6 caracteres" />
           <mat-error *ngIf="formulario.get('contrasena')?.hasError('required')">La contraseña es requerida</mat-error>
@@ -61,8 +61,8 @@
       </div>
 
       <div class="d-flex gap-1">
-        <button type="submit" mat-raised-button color="primary" [disabled]="formulario.invalid">
-          <span class="material-icons-round">save</span> Guardar Usuario
+        <button type="submit" mat-raised-button color="primary" [disabled]="formulario.invalid || guardando">
+          <span class="material-icons-round">save</span> {{ esEdicion ? 'Actualizar Usuario' : 'Guardar Usuario' }}
         </button>
         <a routerLink="/dashboard/admin/usuarios" mat-stroked-button>Cancelar</a>
       </div>

@@ -24,6 +24,14 @@ export const adminRutas: Routes = [
       ),
     title: 'Nuevo Usuario',
   },
+  {
+    path: 'usuarios/editar/:id',
+    loadComponent: () =>
+      import('./usuarios/formulario-usuario/formulario-usuario.component').then(
+        (m) => m.FormularioUsuarioComponent,
+      ),
+    title: 'Editar Usuario',
+  },
 
   // Roles
   {
@@ -33,6 +41,14 @@ export const adminRutas: Routes = [
         (m) => m.ListaRolesComponent,
       ),
     title: 'Roles del Sistema',
+  },
+  {
+    path: 'roles/nuevo',
+    loadComponent: () =>
+      import('./roles/crear-rol/crear-rol.component').then(
+        (m) => m.CrearRolComponent,
+      ),
+    title: 'Nuevo Rol',
   },
   {
     path: 'roles/permisos/:id',

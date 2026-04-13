@@ -103,10 +103,10 @@
         <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
         <mat-cell *matCellDef="let usuario">
           <div class="d-flex gap-1">
-            <a [routerLink]="['editar', usuario.id]" mat-icon-button matTooltip="Editar">
+            <a [routerLink]="['/dashboard/admin/usuarios/editar', usuario.id]" mat-icon-button matTooltip="Editar">
               <span class="material-icons-round">edit</span>
             </a>
-            <button mat-icon-button [matTooltip]="usuario.estado === 'activo' ? 'Desactivar' : 'Activar'" class="btn-peligro">
+            <button (click)="toggleActivo(usuario)" mat-icon-button [matTooltip]="usuario.estado === 'activo' ? 'Desactivar' : 'Activar'" class="btn-peligro">
               <span class="material-icons-round">{{ usuario.estado === 'activo' ? 'block' : 'check_circle' }}</span>
             </button>
           </div>

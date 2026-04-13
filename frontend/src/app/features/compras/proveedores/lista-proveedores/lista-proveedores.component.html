@@ -67,7 +67,7 @@
       <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
       <mat-cell *matCellDef="let prov">
         <div class="d-flex gap-1">
-          <a [routerLink]="['editar', prov.id]" mat-icon-button matTooltip="Editar">
+          <a [routerLink]="['/dashboard/compras/proveedores/editar', prov.id]" mat-icon-button matTooltip="Editar">
             <span class="material-icons-round">edit</span>
           </a>
           <a routerLink="/dashboard/compras/nueva-compra" mat-icon-button color="primary" matTooltip="Nueva compra a este proveedor">

@@ -24,6 +24,14 @@ export const comprasRutas: Routes = [
       ),
     title: 'Nuevo Proveedor',
   },
+  {
+    path: 'proveedores/editar/:id',
+    loadComponent: () =>
+      import('./proveedores/formulario-proveedor/formulario-proveedor.component').then(
+        (m) => m.FormularioProveedorComponent,
+      ),
+    title: 'Editar Proveedor',
+  },
 
   // Historial de compras
   {

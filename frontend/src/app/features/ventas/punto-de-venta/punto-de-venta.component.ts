@@ -173,7 +173,7 @@ export class PuntoDeVentaComponent implements OnInit {
         }),
       )
       .subscribe((respuesta) => {
-        const numeroVenta = respuesta.venta?.numero_venta ?? '';
+        const numeroVenta = respuesta.venta?.numero ?? respuesta.venta?.numero_venta ?? '';
         this.snackBar.open(
           `Venta registrada${numeroVenta ? ' #' + numeroVenta : ''}`,
           'Cerrar',
